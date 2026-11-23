@@ -933,6 +933,20 @@
               "size": 10785650
             }
           }
+        },
+        "1.1.6": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.6/docker.updater-x86.fpk",
+              "sha256": "c283f2315abb1415caf19a2956da7a63910ae66a9c351a220ee8b1f9575a8b55",
+              "size": 12123024
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.6/docker.updater-arm.fpk",
+              "sha256": "b88d66acb46f33e7d1b0f9c742e5618fb09fa6bbd7c1c0ff1bc58772c0ae3e8b",
+              "size": 10985783
+            }
+          }
         }
       }
     },
