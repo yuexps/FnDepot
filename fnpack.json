@@ -1083,6 +1083,22 @@
               "changelog": "update to 0.4.7；fix(proxy): 剥除转发头，修复经代理访问回环特权接口 403"
             }
           }
+        },
+        "0.4.8": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.8/deepseek.harness-x86.fpk",
+              "sha256": "4f64a70605625c78afb1e835925981c598f8c9c9ba34339904dd489192b7ebcc",
+              "size": 9865600,
+              "changelog": "build: 禁用 cgo 并钉死 GOAMD64=v1，修复无 AVX CPU 上的 SIGILL"
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.8/deepseek.harness-arm.fpk",
+              "sha256": "6ac5090a83fc7e5ed8c65b1148b249716fb020dcb382a7ec798ccfaf1cf4670b",
+              "size": 8981049,
+              "changelog": "build: 禁用 cgo 并钉死 GOAMD64=v1，修复无 AVX CPU 上的 SIGILL"
+            }
+          }
         }
       }
     }
