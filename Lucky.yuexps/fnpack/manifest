@@ -1,6 +1,6 @@
 appname               = Lucky.yuexps
 display_name          = Lucky
-version               = 3.5.0
+version               = 3.8.1
 desc                  = Lucky适中版(lucky_docker)，支持 动态域名、反向代理、端口转发、STUN内网穿透、Docker管理、Web终端、网络唤醒、计划任务和自动证书等多项功能。
 platform              = all
 source                = thirdparty
@@ -13,4 +13,4 @@ desktop_uidir         = ui
 desktop_applaunchname = Lucky.yuexps.Application
 ctl_stop              = true
 checkport             = false
-changelog             = 更新 Lucky 到 3.5.0
+changelog             = 更新 Lucky 到 v3.8.1

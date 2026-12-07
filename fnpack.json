@@ -621,7 +621,23 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
-      "releases": {}
+      "releases": {
+        "3.8.1": {
+          "changelog": "2026-11-12 · v3.8.1<br>1. 计划任务增加 lucky启动后触发支持<br>2. 计划任务增加  frp实例 操作支持<br>3. 端口转发、STUN、FRP 和 Cloudflared 列表增加分组支持<br>4. FRP,Cloudfared 实例增加重启支持。<br>5. 安全组 本地用户增加 email 字段设置，优化Vaultwarden兼容<br>6. 修复ddns 域名记录自定义添加线路无效的问题<br>7. DDNS 域名记录设置增加可以快速添加 STUN 和计划任务 模块变量<br>8. 修复 其他已知问题和优化细节体验。",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/lucky-v3.8.1/Lucky.yuexps-x86.fpk",
+              "sha256": "b33745d3c2924d2a08147590292997ba4c6b9332ff3aac76ed1a729cd0ba60d9",
+              "size": 24957197
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/lucky-v3.8.1/Lucky.yuexps-arm.fpk",
+              "sha256": "377e9cd61ff5dea61ef737d5e70ee743977196e2fcb2f8d8285671a2b94bc83b",
+              "size": 20920390
+            }
+          }
+        }
+      }
     },
     "docker.updater": {
       "display_name": "Docker Updater",
