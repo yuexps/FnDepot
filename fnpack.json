@@ -80,7 +80,72 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
+<<<<<<< HEAD
       "releases": {}
+=======
+      "releases": {
+        "26.6.30": {
+          "changelog": "Integrated Core Support: Powered by v2raya_core (v2ray/xray hybrid core) out of the box",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/v2raya-fnos/releases/download/v26.6.30/v2raya_x86.fpk",
+              "sha256": "802a251229a68c0d97728746c8f88b1633fe4b6b360008237a21ec9a1b9b7f40",
+              "size": 33852499
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/v2raya-fnos/releases/download/v26.6.30/v2raya_arm.fpk",
+              "sha256": "8ebe590640225f0bd5115bfa2c62b91035c61d6da23976b8da3bf054df8b2f40",
+              "size": 31840865
+            }
+          }
+        },
+        "26.9.1": {
+          "changelog": "Add zero-dependency Python adapter to bypass fnOS gateway auth header interception",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/v2raya-fnos/releases/download/v26.9.1/v2raya_x86.fpk",
+              "sha256": "7ab85afc5c971adccfc01dd2bf3fd5e93ac6c9b695317d4f7d4b6f38edb3d035",
+              "size": 34099535
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/v2raya-fnos/releases/download/v26.9.1/v2raya_arm.fpk",
+              "sha256": "c2fa7f5596863346018039bf959a6bb3402078e630f692d34d82faad81a19407",
+              "size": 32080395
+            }
+          }
+        },
+        "26.10.7": {
+          "changelog": "M3‑style UI revamp, built‑in TUN, SSR removal, critical‑bug fixes, new subscription & routing editor, significant performance gain.",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/v2raya-fnos/releases/download/v26.10.7/v2raya_x86.fpk",
+              "sha256": "254368cdb9c3fc07c8b05ab38258bef5d7b2eff339968e1e54e9c4ae00905d6e",
+              "size": 34115038
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/v2raya-fnos/releases/download/v26.10.7/v2raya_arm.fpk",
+              "sha256": "d127812a83ed2e12ca411d006b15c5b42c944b7f7a0bdea5bbabe448c6ef4aa5",
+              "size": 31943631
+            }
+          }
+        },
+        "26.10.16": {
+          "changelog": "Separate DNS service from interception and drop obsolete legacy outbound tables to prevent foreign key constraint failed (787) on node deletion.",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/v2raya-fnos/releases/download/v26.10.16/v2raya_x86.fpk",
+              "sha256": "9eef801341211fa31a61380c635446445f032a40598a3985908eb671275e24b9",
+              "size": 34185270
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/v2raya-fnos/releases/download/v26.10.16/v2raya_arm.fpk",
+              "sha256": "bbcca81bb9689a2ef04e59862fbed1140e929cc4548438235cb2f7afaca45efa",
+              "size": 32015770
+            }
+          }
+        }
+      }
+>>>>>>> 91e99a2b84ac23a6802fa3b16a9d8538a835161f
     },
     "read": {
       "display_name": "轻阅读",
@@ -373,7 +438,66 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
+<<<<<<< HEAD
       "releases": {}
+=======
+      "releases": {
+        "10.18.0": {
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/fnOS-Pack-MCSManager/releases/download/v10.18.0/mcsmanager.fpk",
+              "sha256": "aa7560e784e87b66725c4ed4b3a2ccfb12d5c4d688c892b4e8df21509338a4e1",
+              "size": 34331101
+            }
+          }
+        },
+        "10.18.3": {
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/fnOS-Pack-MCSManager/releases/download/v10.18.3/mcsmanager.fpk",
+              "sha256": "7ddbd921db288ad93e2bdf91bcf4a9fcb28c53627efebe8ae40236543a699e73",
+              "size": 38628939
+            }
+          }
+        },
+        "10.19.0": {
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/fnOS-Pack-MCSManager/releases/download/v10.19.0/mcsmanager.fpk",
+              "sha256": "fb896e15a8b91c20f093e6dcf58f399662cc811a482582b48907f0db5cdb6ef0",
+              "size": 38643632
+            }
+          }
+        },
+        "10.21.2": {
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/fnOS-Pack-MCSManager/releases/download/v10.21.2/mcsmanager.fpk",
+              "sha256": "1b96749606eaf34bca4daed066d7e54f9c143e18c84fe7ccc78730b2c461bbd5",
+              "size": 38665162
+            }
+          }
+        },
+        "10.22.0": {
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/fnOS-Pack-MCSManager/releases/download/v10.22.0/mcsmanager.fpk",
+              "sha256": "8e56d5b6edc7b798ef05ce741f320ffaedd95c5d7a168bba1d6379ccfc07ce1c",
+              "size": 39087303
+            }
+          }
+        },
+        "10.22.1": {
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/fnOS-Pack-MCSManager/releases/download/v10.22.1/mcsmanager.fpk",
+              "sha256": "e7e21ba78e8f02dd7031b848c98424bac3759f7d4e078c6b986778b48d4de2a7",
+              "size": 39104194
+            }
+          }
+        }
+      }
+>>>>>>> 91e99a2b84ac23a6802fa3b16a9d8538a835161f
     },
     "qwenpaw_yuexps": {
       "display_name": "QwenPaw",
@@ -394,7 +518,102 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
+<<<<<<< HEAD
       "releases": {}
+=======
+      "releases": {
+        "26.8.27": {
+          "changelog": "更新 QwenPaw 到 v2.1.0 版本",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.8.27/qwenpaw_yuexps.fpk",
+              "sha256": "298fc4a9abd7c796ddb5787364b0d96a8c81a0cf30f3091c14a0b20e1d2a51d7",
+              "size": 18341724
+            }
+          }
+        },
+        "26.8.28": {
+          "changelog": "更新 QwenPaw 到 v2.1.0 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.8.28/qwenpaw_yuexps.fpk",
+              "sha256": "92b80f0e7708f84b4ce4a1bafe5e4452d54257b440708c516a464377a2c19600",
+              "size": 18341711
+            }
+          }
+        },
+        "26.9.3": {
+          "changelog": "更新 QwenPaw 到 v2.2.0 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.9.3/qwenpaw_yuexps.fpk",
+              "sha256": "c7c17344aa2340b98a99a2e1cae205ca3df516172d089e07294e2d54d7a50cf6",
+              "size": 35513996
+            }
+          }
+        },
+        "26.9.11": {
+          "changelog": "更新 QwenPaw 到 v2.2.1 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.9.11/qwenpaw_yuexps.fpk",
+              "sha256": "9643abb9c657b3c7e1cd2a0981c94a4f513be19d9c9383733cea0941c7184735",
+              "size": 35570503
+            }
+          }
+        },
+        "26.10.17": {
+          "changelog": "更新 QwenPaw 到 v2.2.2 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.10.17/qwenpaw_yuexps.fpk",
+              "sha256": "5704475d24f3415f5dc19b079e1883d01831fdb22e2f039d765c4fa66cb81495",
+              "size": 52626494
+            }
+          }
+        },
+        "26.10.23": {
+          "changelog": "更新 QwenPaw 到 v2.2.2.post1 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.10.23/qwenpaw_yuexps.fpk",
+              "sha256": "f0feb11832a9776aa0ad6bf2c525600ef32908d15d25346ffca8c6e5ab87f0f0",
+              "size": 52627976
+            }
+          }
+        },
+        "26.11.14": {
+          "changelog": "更新 QwenPaw 到 v2.3.0 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.11.14/qwenpaw_yuexps.fpk",
+              "sha256": "8bc726e15f1325d813b2ed22b28a50c2c3a0b9aee5419dc563e692aa663f178f",
+              "size": 57781688
+            }
+          }
+        },
+        "26.11.16": {
+          "changelog": "更新 QwenPaw 到 v2.3.0 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.11.16/qwenpaw_yuexps.fpk",
+              "sha256": "54b0ca94595297e5d8924a6df1a60f849a1545882443672431b9edb37f0d67a8",
+              "size": 55069477
+            }
+          }
+        },
+        "26.11.20": {
+          "changelog": "更新 QwenPaw 到 v2.3.0.post1 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/QwenPaw-FNOS/releases/download/v26.11.20/qwenpaw_yuexps.fpk",
+              "sha256": "cdf003171855df4c3757d986a6af7732fbd970fd7d33930c73f1893ce157725d",
+              "size": 55955156
+            }
+          }
+        }
+      }
+>>>>>>> 91e99a2b84ac23a6802fa3b16a9d8538a835161f
     },
     "Chrome-for-Testing-yuexps": {
       "display_name": "Chrome for Testing",
@@ -467,6 +686,62 @@
               "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.3.9/m.text.editor-1.3.9-arm.fpk",
               "sha256": "e61dba8e84e37858c1dd634928f3230c606d1ab388b600a415f8e54d82a77268",
               "size": 6593500
+            }
+          }
+        },
+        "1.4.0": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.0/m.text.editor-1.4.0-x86.fpk",
+              "sha256": "2fc78b37f440d466f6cea6fb081e3b2ee723941bdfc8a28d18d4603a9b108653",
+              "size": 6862199
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.0/m.text.editor-1.4.0-arm.fpk",
+              "sha256": "d6cef6c72169ef927756b409b03963f33f9deeea19d5dd5d9f2d1a2b1e1bf376",
+              "size": 6592676
+            }
+          }
+        },
+        "1.4.1": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.1/m.text.editor-1.4.1-x86.fpk",
+              "sha256": "341577eae09a789339c325ff897607b68f011d90f8d96b41b690eeed4be8248d",
+              "size": 7148397
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.1/m.text.editor-1.4.1-arm.fpk",
+              "sha256": "4aeff68afb3180584752c962dbef52af28fcefd99218d1bfd900589e09885c36",
+              "size": 6852066
+            }
+          }
+        },
+        "1.4.2": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.2/m.text.editor-1.4.2-x86.fpk",
+              "sha256": "a5e5e7a95a60e50869f2b34a181935495399299d2bb5169e065a34bb12475558",
+              "size": 7157314
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.2/m.text.editor-1.4.2-arm.fpk",
+              "sha256": "8b598e94852a287e3ca36382634eb303a0d7eb060a6fde04e9c178c148cd09c6",
+              "size": 6857930
+            }
+          }
+        },
+        "1.4.3": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.3/m.text.editor-1.4.3-x86.fpk",
+              "sha256": "8d29d22e052670ca33a9b8f9369d0253774fe4559a569f39205704e3cd4017c8",
+              "size": 7159047
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.3/m.text.editor-1.4.3-arm.fpk",
+              "sha256": "e0e63319da9ca33905e1ac38240ddebe242a044b37cf3fe650322aa32e6f1077",
+              "size": 6858730
             }
           }
         }
@@ -589,7 +864,21 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
+<<<<<<< HEAD
       "releases": {}
+=======
+      "releases": {
+        "3.5.0": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/fpk/Lucky.yuexps.fpk",
+              "sha256": "1cec49f2113d47bcfd92f8d8a18ee3584925651dc3960cf748a9bfac0b8da989",
+              "size": 23792415
+            }
+          }
+        }
+      }
+>>>>>>> 91e99a2b84ac23a6802fa3b16a9d8538a835161f
     },
     "docker.updater": {
       "display_name": "Docker Updater",
@@ -630,6 +919,20 @@
               "size": 10785650
             }
           }
+        },
+        "1.1.6": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.6/docker.updater-x86.fpk",
+              "sha256": "c283f2315abb1415caf19a2956da7a63910ae66a9c351a220ee8b1f9575a8b55",
+              "size": 12123024
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.6/docker.updater-arm.fpk",
+              "sha256": "b88d66acb46f33e7d1b0f9c742e5618fb09fa6bbd7c1c0ff1bc58772c0ae3e8b",
+              "size": 10985783
+            }
+          }
         }
       }
     },
@@ -663,17 +966,123 @@
       "install_type": "",
       "is_docker": false,
       "releases": {
-        "0.2.8": {
+        "0.4.1": {
           "packages": {
             "x86": {
-              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.2.8/deepseek.harness-x86.fpk",
-              "sha256": "5a68527355c5ea2846cec0e883d84aee48abd5b30537c0ecec4ee4e05a1e6728",
-              "size": 85339886
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.1/deepseek.harness-x86.fpk",
+              "sha256": "0c0c998075563a098fc25925a78400d352f8caa37feabf8c89cc352543c30804",
+              "size": 173720839
             },
             "arm": {
-              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.2.8/deepseek.harness-arm.fpk",
-              "sha256": "514d62070f1d8827d4113593ec97626889e7bcbd8a645c8c8c201190b6179ff4",
-              "size": 84555212
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.1/deepseek.harness-arm.fpk",
+              "sha256": "415bc4959778cf9e341031092c16c2c9003d4bf1d5a63309513a3a3533973c8e",
+              "size": 175432866
+            }
+          }
+        },
+        "0.4.2": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.2/deepseek.harness-x86.fpk",
+              "sha256": "d8c5cce601ba28ce40b3c63b699925621196de66ee068f76d5821e81787ce79c",
+              "size": 173742085
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.2/deepseek.harness-arm.fpk",
+              "sha256": "e118a1a289202f51456a9c3fea48654f6c78994018b5b58625e41175a19767f3",
+              "size": 175417510
+            }
+          }
+        },
+        "0.4.3": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.3/deepseek.harness-x86.fpk",
+              "sha256": "a5d606ce966d0cff29e929a8707326bd3804402dab2093e67f62ab2ef12a52d0",
+              "size": 174446352
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.3/deepseek.harness-arm.fpk",
+              "sha256": "5d75d61c381853b5e4c0c3ccbec20bc390cc5a262940a83bac051bd8a2312fb2",
+              "size": 176024689
+            }
+          }
+        },
+        "0.4.4": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.4/deepseek.harness-x86.fpk",
+              "sha256": "d24775dd6025654fc816772e518c3b72b20939a6583bf4c30b8e134962666b6d",
+              "size": 179781351
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.4/deepseek.harness-arm.fpk",
+              "sha256": "aff7fb89fc3ecfb8a398a82b4ef6be37d17c64b2c7b0d4303a205ac3251b849c",
+              "size": 182441059
+            }
+          }
+        },
+        "0.4.5": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.5/deepseek.harness-x86.fpk",
+              "sha256": "d9aa4f2680b17a869dfeec6ac51b23819398819071f2b360590099122cb5d333",
+              "size": 6903273,
+              "changelog": "安装包不再内置 DSH 运行时，首次安装后需在概览页选择适配版本在线部署。"
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.5/deepseek.harness-arm.fpk",
+              "sha256": "a677711d5fc06f21ac827ebe45572eb9c5b909565b47d1d47027fb754cbb830e",
+              "size": 6338284,
+              "changelog": "安装包不再内置 DSH 运行时，首次安装后需在概览页选择适配版本在线部署。"
+            }
+          }
+        },
+        "0.4.6": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.6/deepseek.harness-x86.fpk",
+              "sha256": "7b3ac27d723364dccb5f6243c7236f92925e1eddac6d7a7c23d942bf2ec2e0a1",
+              "size": 9883677,
+              "changelog": "feat(env): 支持在授权管理页结构化编辑 DSH 环境变量；feat(settings): 支持通过文本编辑器打开 DSH 环境变量文件 (closes #29)"
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.6/deepseek.harness-arm.fpk",
+              "sha256": "3ee88368ce9e5176b0772e4243cd0ebb82fdd7fa5a7bdee6b9d17a75249123f3",
+              "size": 8978213,
+              "changelog": "feat(env): 支持在授权管理页结构化编辑 DSH 环境变量；feat(settings): 支持通过文本编辑器打开 DSH 环境变量文件 (closes #29)"
+            }
+          }
+        },
+        "0.4.7": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.7/deepseek.harness-x86.fpk",
+              "sha256": "87d550f8412ead2b3a2512240f371c75c0e5bd1256c834f9bff2efd5331332f3",
+              "size": 9886416,
+              "changelog": "update to 0.4.7；fix(proxy): 剥除转发头，修复经代理访问回环特权接口 403"
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.7/deepseek.harness-arm.fpk",
+              "sha256": "81f164eabe64f26fc22a8f3243e086fce04abfd0dd718d66f9176f7e621bb4b0",
+              "size": 8981032,
+              "changelog": "update to 0.4.7；fix(proxy): 剥除转发头，修复经代理访问回环特权接口 403"
+            }
+          }
+        },
+        "0.4.8": {
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.8/deepseek.harness-x86.fpk",
+              "sha256": "4f64a70605625c78afb1e835925981c598f8c9c9ba34339904dd489192b7ebcc",
+              "size": 9865600,
+              "changelog": "build: 禁用 cgo 并钉死 GOAMD64=v1，修复无 AVX CPU 上的 SIGILL"
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.8/deepseek.harness-arm.fpk",
+              "sha256": "6ac5090a83fc7e5ed8c65b1148b249716fb020dcb382a7ec798ccfaf1cf4670b",
+              "size": 8981049,
+              "changelog": "build: 禁用 cgo 并钉死 GOAMD64=v1，修复无 AVX CPU 上的 SIGILL"
             }
           }
         }
