@@ -1,5 +1,5 @@
 appname               = qwenpaw_yuexps
-version               = 26.11.14
+version               = 26.12.7
 display_name          = QwenPaw
 desc                  = """
 你的 AI 个人助理；安装极简、本地与云上均可部署；支持多端接入、能力轻松扩展。<br><br>
@@ -22,4 +22,4 @@ distributor           = yuexps
 distributor_url       = https://github.com/yuexps/FnDepot
 desktop_uidir         = ui
 desktop_applaunchname = qwenpaw_yuexps.Application
-changelog             = 更新 QwenPaw 到 v2.3.0 版本
+changelog             = 更新 QwenPaw 到 v2.3.0.post1 版本

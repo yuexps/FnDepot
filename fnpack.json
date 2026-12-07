@@ -443,7 +443,18 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
-      "releases": {}
+      "releases": {
+        "26.12.7": {
+          "changelog": "更新 QwenPaw 到 v2.3.0.post1 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/qwenpaw-v26.12.7/qwenpaw_yuexps.fpk",
+              "sha256": "e05d8e46ef1b2fd89d98b93246fd925867814773d3c2b807cf87e00d9740e88a",
+              "size": 55958583
+            }
+          }
+        }
+      }
     },
     "Chrome-for-Testing-yuexps": {
       "display_name": "Chrome for Testing",
