@@ -1,0 +1,325 @@
+name: Build v2rayA for fnOS
+
+on:
+  schedule:
+    - cron: '0 16 * * 4' # 每周五 00:00 (Asia/Shanghai)
+  workflow_dispatch:
+    inputs:
+      v2raya_version:
+        description: '指定 v2rayA 版本 (例如 v2.5.9)'
+        required: false
+        default: ''
+        type: string
+      release_type:
+        description: 'Release 发布类型 (release 会同步更新 fnpack.json)'
+        required: false
+        default: 'prerelease'
+        type: choice
+        options:
+          - prerelease
+          - release
+          - none
+      force_build:
+        description: '是否强制重新打包'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: build-v2raya
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Shanghai
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  APP_DIR: v2raya/fnpack
+  FNPACK_BIN: tools/fnpack-1.3.4-linux-amd64
+
+jobs:
+  build-and-pack:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Check for updates
+        id: check
+        env:
+          SPECIFIED_VERSION: ${{ github.event.inputs.v2raya_version || '' }}
+          FORCE_BUILD: ${{ github.event.inputs.force_build || 'false' }}
+        run: |
+          VERSION_FILE="${APP_DIR}/app/VERSION"
+
+          # 初始化 VERSION 文件
+          if [ ! -f "$VERSION_FILE" ] || ! grep -q "v2raya=" "$VERSION_FILE"; then
+            printf "v2raya=\ngeosite=\ngeoip=\nloyalsoldier=\nbuild_version=\n" > "$VERSION_FILE"
+          fi
+
+          # 读取当前记录的组件版本
+          LOCAL_V2RAYA=$(grep 'v2raya=' "$VERSION_FILE" | cut -d'=' -f2 || echo "")
+          LOCAL_GEOSITE=$(grep 'geosite=' "$VERSION_FILE" | cut -d'=' -f2 || echo "")
+          LOCAL_GEOIP=$(grep 'geoip=' "$VERSION_FILE" | cut -d'=' -f2 || echo "")
+          LOCAL_LOYAL=$(grep 'loyalsoldier=' "$VERSION_FILE" | cut -d'=' -f2 || echo "")
+
+          # 确定目标 v2rayA 版本
+          if [ -n "$SPECIFIED_VERSION" ]; then
+            if [[ ! "$SPECIFIED_VERSION" =~ ^v ]]; then
+              LATEST_TAG="v${SPECIFIED_VERSION}"
+            else
+              LATEST_TAG="${SPECIFIED_VERSION}"
+            fi
+            echo "使用指定 v2rayA 版本: $LATEST_TAG"
+          else
+            LATEST_TAG=$(curl -sSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/v2rayA/v2rayA/releases/latest | jq -r '.tag_name // empty')
+            [ -z "$LATEST_TAG" ] && LATEST_TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/v2rayA/v2rayA/releases/latest | sed -n 's|.*/tag/||p')
+            if [ -z "$LATEST_TAG" ]; then
+              echo "获取最新 v2rayA 版本号失败"
+              exit 1
+            fi
+            echo "官方最新 v2rayA 版本: $LATEST_TAG"
+          fi
+
+          # 获取规则库最新版本
+          GEOSITE_TAG=$(curl -sSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/v2fly/domain-list-community/releases/latest | jq -r '.tag_name // empty')
+          [ -z "$GEOSITE_TAG" ] && GEOSITE_TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/v2fly/domain-list-community/releases/latest | sed -n 's|.*/tag/||p')
+
+          GEOIP_TAG=$(curl -sSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/v2fly/geoip/releases/latest | jq -r '.tag_name // empty')
+          [ -z "$GEOIP_TAG" ] && GEOIP_TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/v2fly/geoip/releases/latest | sed -n 's|.*/tag/||p')
+
+          LOYAL_TAG=$(curl -sSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/Loyalsoldier/v2ray-rules-dat/releases/latest | jq -r '.tag_name // empty')
+          [ -z "$LOYAL_TAG" ] && LOYAL_TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest | sed -n 's|.*/tag/||p')
+
+          echo "组件版本对比:"
+          echo "v2rayA: 本地=$LOCAL_V2RAYA, 最新=$LATEST_TAG"
+          echo "geosite.dat: 本地=$LOCAL_GEOSITE, 最新=$GEOSITE_TAG"
+          echo "geoip.dat: 本地=$LOCAL_GEOIP, 最新=$GEOIP_TAG"
+          echo "LoyalsoldierSite.dat: 本地=$LOCAL_LOYAL, 最新=$LOYAL_TAG"
+
+          NEED_BUILD="false"
+          if [ -n "$SPECIFIED_VERSION" ] || [ "$FORCE_BUILD" = "true" ] || \
+             [ "$LATEST_TAG" != "$LOCAL_V2RAYA" ] || \
+             [ "$GEOSITE_TAG" != "$LOCAL_GEOSITE" ] || \
+             [ "$GEOIP_TAG" != "$LOCAL_GEOIP" ] || \
+             [ "$LOYAL_TAG" != "$LOCAL_LOYAL" ]; then
+            NEED_BUILD="true"
+          fi
+
+          if [ "$NEED_BUILD" = "true" ]; then
+            BUILD_VERSION=$(date +%y.%-m.%-d)
+            printf "v2raya=${LATEST_TAG}\ngeosite=${GEOSITE_TAG}\ngeoip=${GEOIP_TAG}\nloyalsoldier=${LOYAL_TAG}\nbuild_version=${BUILD_VERSION}\n" > "$VERSION_FILE"
+
+            echo "version=${BUILD_VERSION}" >> "$GITHUB_OUTPUT"
+            echo "v2raya_tag=${LATEST_TAG}" >> "$GITHUB_OUTPUT"
+            echo "geosite_tag=${GEOSITE_TAG}" >> "$GITHUB_OUTPUT"
+            echo "geoip_tag=${GEOIP_TAG}" >> "$GITHUB_OUTPUT"
+            echo "loyalsoldier_tag=${LOYAL_TAG}" >> "$GITHUB_OUTPUT"
+            echo "need_build=true" >> "$GITHUB_OUTPUT"
+            echo "准备打包版本: ${BUILD_VERSION}"
+          else
+            echo "所有组件均无更新，跳过打包"
+            echo "need_build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download binaries and geo databases
+        if: steps.check.outputs.need_build == 'true'
+        run: |
+          TAG="${{ steps.check.outputs.v2raya_tag }}"
+          VERSION_NUM="${TAG#v}"
+
+          mkdir -p "${APP_DIR}/app/geo" "${APP_DIR}/app/x86" "${APP_DIR}/app/arm"
+
+          # 下载最新规则库
+          curl -fsSL -o "${APP_DIR}/app/geo/geosite.dat" https://github.com/v2fly/domain-list-community/releases/latest/download/dlc.dat
+          curl -fsSL -o "${APP_DIR}/app/geo/geoip.dat" https://github.com/v2fly/geoip/releases/latest/download/geoip.dat
+          curl -fsSL -o "${APP_DIR}/app/geo/LoyalsoldierSite.dat" https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat
+
+          # 下载 x86 二进制
+          curl -fsSL -o "${APP_DIR}/app/x86/v2raya" "https://github.com/v2rayA/v2rayA/releases/download/${TAG}/v2raya_linux_x64_${VERSION_NUM}"
+          curl -fsSL -o "${APP_DIR}/app/x86/v2raya_core" "https://github.com/v2rayA/v2rayA/releases/download/${TAG}/v2raya_core_linux_x64_${VERSION_NUM}"
+          chmod +x "${APP_DIR}/app/x86/v2raya" "${APP_DIR}/app/x86/v2raya_core"
+
+          # 下载 arm64 二进制
+          curl -fsSL -o "${APP_DIR}/app/arm/v2raya" "https://github.com/v2rayA/v2rayA/releases/download/${TAG}/v2raya_linux_arm64_${VERSION_NUM}"
+          curl -fsSL -o "${APP_DIR}/app/arm/v2raya_core" "https://github.com/v2rayA/v2rayA/releases/download/${TAG}/v2raya_core_linux_arm64_${VERSION_NUM}"
+          chmod +x "${APP_DIR}/app/arm/v2raya" "${APP_DIR}/app/arm/v2raya_core"
+
+      - name: Pack FPK packages
+        if: steps.check.outputs.need_build == 'true'
+        id: pack
+        env:
+          DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
+          DEVELOPER_CRT: ${{ secrets.DEVELOPER_CRT }}
+        run: |
+          DATE_VERSION="${{ steps.check.outputs.version }}"
+          trap 'rm -f /tmp/developer.key /tmp/developer.crt' EXIT
+
+          chmod +x "${FNPACK_BIN}"
+          sudo cp "${FNPACK_BIN}" /usr/local/bin/fnpack
+
+          FNPACK_ARGS=("--nosign")
+          if [ -n "$DEVELOPER_KEY" ] && [ -n "$DEVELOPER_CRT" ]; then
+            printf '%s' "$DEVELOPER_KEY" | tr -d '\r\n ' | base64 -d > /tmp/developer.key
+            printf '%s' "$DEVELOPER_CRT" | tr -d '\r\n ' | base64 -d > /tmp/developer.crt
+            chmod 600 /tmp/developer.key
+            FNPACK_ARGS=("--key" "/tmp/developer.key" "--cert" "/tmp/developer.crt")
+          fi
+
+          # 复制为各架构独立打包目录
+          rm -rf /tmp/fnpack_x86 /tmp/fnpack_arm
+          cp -r "${APP_DIR}" /tmp/fnpack_x86
+          cp -r "${APP_DIR}" /tmp/fnpack_arm
+
+          # 打包 x86 版本
+          rm -rf /tmp/fnpack_x86/app/arm
+          sed -i "s/^platform.*/platform        = x86/" /tmp/fnpack_x86/manifest
+          sed -i "s/^version.*/version         = ${DATE_VERSION}/" /tmp/fnpack_x86/manifest
+          (cd /tmp/fnpack_x86 && fnpack build "${FNPACK_ARGS[@]}")
+          mv /tmp/fnpack_x86/*.fpk ./v2raya_x86.fpk
+
+          # 打包 arm 版本
+          rm -rf /tmp/fnpack_arm/app/x86
+          sed -i "s/^platform.*/platform        = arm/" /tmp/fnpack_arm/manifest
+          sed -i "s/^version.*/version         = ${DATE_VERSION}/" /tmp/fnpack_arm/manifest
+          (cd /tmp/fnpack_arm && fnpack build "${FNPACK_ARGS[@]}")
+          mv /tmp/fnpack_arm/*.fpk ./v2raya_arm.fpk
+
+          # 清理临时打包目录及下载的二进制与规则库
+          rm -rf /tmp/fnpack_x86 /tmp/fnpack_arm "${APP_DIR}/app/x86" "${APP_DIR}/app/arm" "${APP_DIR}/app/geo"
+
+          # 更新仓库内 manifest 版本号
+          sed -i "s/^version.*/version         = ${DATE_VERSION}/" "${APP_DIR}/manifest"
+
+          echo "x86_fpk=v2raya_x86.fpk" >> "$GITHUB_OUTPUT"
+          echo "arm_fpk=v2raya_arm.fpk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload FPK artifacts
+        if: steps.check.outputs.need_build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2raya-${{ steps.check.outputs.version }}
+          path: |
+            ${{ steps.pack.outputs.x86_fpk }}
+            ${{ steps.pack.outputs.arm_fpk }}
+          retention-days: 30
+
+      - name: Determine release mode
+        if: steps.check.outputs.need_build == 'true'
+        id: relmode
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            MODE="prerelease"
+          else
+            MODE="${{ github.event.inputs.release_type || 'prerelease' }}"
+          fi
+
+          if [ "$MODE" = "prerelease" ]; then
+            TAG="v2raya-v${{ steps.check.outputs.version }}-pre"
+            IS_PRE="true"
+          elif [ "$MODE" = "release" ]; then
+            TAG="v2raya-v${{ steps.check.outputs.version }}"
+            IS_PRE="false"
+          else
+            TAG=""
+            IS_PRE="false"
+          fi
+
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=${IS_PRE}" >> "$GITHUB_OUTPUT"
+
+      - name: Clean old v2rayA pre-releases
+        if: steps.check.outputs.need_build == 'true' && steps.relmode.outputs.mode == 'prerelease'
+        run: |
+          # 仅清理 v2raya- 前缀的旧预发布版本，避免影响 FnDepot 中其他应用
+          gh release list --limit 100 --json tagName,isPrerelease \
+            | jq -r '.[] | select(.isPrerelease == true and (.tagName | startswith("v2raya-"))) | .tagName' \
+            | while read -r tag; do
+                echo "Deleting old v2rayA pre-release: $tag"
+                gh release delete "$tag" --yes --cleanup-tag || true
+              done
+
+      - name: Create GitHub Release
+        if: steps.check.outputs.need_build == 'true' && steps.relmode.outputs.mode != 'none'
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ steps.relmode.outputs.tag }}
+          name: v2rayA for fnOS ${{ steps.check.outputs.version }}
+          body: |
+            ## v2rayA for fnOS ${{ steps.check.outputs.version }}
+
+            ### Component Versions
+            - v2rayA: ${{ steps.check.outputs.v2raya_tag }}
+            - geosite.dat: ${{ steps.check.outputs.geosite_tag }}
+            - geoip.dat: ${{ steps.check.outputs.geoip_tag }}
+            - LoyalsoldierSite.dat: ${{ steps.check.outputs.loyalsoldier_tag }}
+          files: |
+            ${{ steps.pack.outputs.x86_fpk }}
+            ${{ steps.pack.outputs.arm_fpk }}
+          prerelease: ${{ steps.relmode.outputs.is_prerelease == 'true' }}
+          draft: false
+
+      - name: Update fnpack.json
+        if: steps.check.outputs.need_build == 'true' && steps.relmode.outputs.mode == 'release'
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          TAG="${{ steps.relmode.outputs.tag }}"
+          CHANGELOG="Updated core (${{ steps.check.outputs.v2raya_tag }}) and routing data."
+
+          X86_SIZE=$(stat -c %s "${{ steps.pack.outputs.x86_fpk }}")
+          X86_SHA256=$(sha256sum "${{ steps.pack.outputs.x86_fpk }}" | awk '{print $1}')
+          X86_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${{ steps.pack.outputs.x86_fpk }}"
+
+          ARM_SIZE=$(stat -c %s "${{ steps.pack.outputs.arm_fpk }}")
+          ARM_SHA256=$(sha256sum "${{ steps.pack.outputs.arm_fpk }}" | awk '{print $1}')
+          ARM_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${{ steps.pack.outputs.arm_fpk }}"
+
+          jq --arg ver "$VERSION" \
+             --arg changelog "$CHANGELOG" \
+             --arg x86_url "$X86_URL" \
+             --arg x86_sha "$X86_SHA256" \
+             --argjson x86_size "$X86_SIZE" \
+             --arg arm_url "$ARM_URL" \
+             --arg arm_sha "$ARM_SHA256" \
+             --argjson arm_size "$ARM_SIZE" \
+             '
+             .apps["v2raya"].releases[$ver] = {
+               "changelog": $changelog,
+               "packages": {
+                 "x86": {
+                   "download_url": $x86_url,
+                   "sha256": $x86_sha,
+                   "size": $x86_size
+                 },
+                 "arm": {
+                   "download_url": $arm_url,
+                   "sha256": $arm_sha,
+                   "size": $arm_size
+                 }
+               }
+             }
+             ' fnpack.json > fnpack.json.tmp && mv fnpack.json.tmp fnpack.json
+
+      - name: Commit and push changes
+        if: steps.check.outputs.need_build == 'true'
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add "${APP_DIR}/manifest" "${APP_DIR}/app/VERSION"
+          if [ "${{ steps.relmode.outputs.mode }}" = "release" ]; then
+            git add fnpack.json
+          fi
+
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(v2raya): bump to ${{ steps.check.outputs.version }} [skip ci]"
+            BRANCH=$(git rev-parse --abbrev-ref HEAD)
+            git pull --rebase origin "$BRANCH"
+            git push origin "$BRANCH"
+          fi

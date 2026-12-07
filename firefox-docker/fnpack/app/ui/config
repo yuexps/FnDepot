@@ -1,0 +1,13 @@
+{
+    ".url": {
+        "firefox-docker.Application": {
+            "title": "Firefox",
+            "icon": "images/icon_{0}.png",
+            "type": "url",
+            "protocol": "",
+            "port": "${Firefox_Docker_Port}",
+            "url": "/",
+            "allUsers": false
+        }
+    }
+}

@@ -1,0 +1,13 @@
+appname               = Chrome-for-Testing-yuexps
+version               = 145.0.7632.6
+display_name          = Chrome for Testing
+desc                  = """
+<p>Chrome 变种，专门针对 Web 应用测试和自动化用例，支持 Playwright 。<br/>
+<span>PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/var/apps/Chrome-for-Testing-yuexps/target/chrome-headless-shell"</span>
+</p>
+"""
+platform              = x86
+source                = thirdparty
+maintainer            = Chrome for Developers
+distributor           = yuexps
+ctl_stop              = false

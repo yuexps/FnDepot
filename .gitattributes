@@ -1,0 +1,19 @@
+# 保证 fnOS 脚本、配置及 CI 文件统一使用 LF 换行符
+**/fnpack/cmd/* text eol=lf
+**/fnpack/wizard/* text eol=lf
+**/fnpack/config/* text eol=lf
+**/fnpack/manifest text eol=lf
+**/fnpack/app/VERSION text eol=lf
+*.sh text eol=lf
+*.cgi text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+
+# 二进制文件不做换行符转换
+tools/fnpack-* binary
+*.fpk binary
+*.png binary
+*.PNG binary
+*.jpg binary

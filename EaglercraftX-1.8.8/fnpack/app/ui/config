@@ -1,0 +1,18 @@
+{
+    ".url": {
+        "EaglercraftX-1.8.8.Application": {
+            "title": "EaglercraftX-1.8.8",
+            "icon": "images/icon_{0}.png",
+            "type": "url",
+            "protocol": "http",
+            "url": "/cgi/ThirdParty/EaglercraftX-1.8.8/index.cgi",
+            "allUsers": true,
+            "control": {
+                "accessPerm": "readonly",
+                "fullUrlPerm": "readonly",
+                "portPerm": "readonly",
+                "pathPerm": "readonly"
+            }
+        }
+    }
+}

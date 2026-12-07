@@ -17,6 +17,17 @@
     
     X86_URL="https://github.com/yuexps/deepseek.harness.fnos/releases/download/${TAG_NAME}/${{ env.BIN_NAME }}-x86.fpk"
     ARM_URL="https://github.com/yuexps/deepseek.harness.fnos/releases/download/${TAG_NAME}/${{ env.BIN_NAME }}-arm.fpk"
+
+    PREV_TAG=$(git tag -l "v*" --sort=-v:refname | grep -E '^v[0-9]' | grep -v "^${TAG_NAME}$" | head -n 1)
+    if [ -n "$PREV_TAG" ]; then
+      COMMITS=$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=format:"%s")
+    else
+      COMMITS=$(git log HEAD --no-merges --pretty=format:"%s" -n 20)
+    fi
+    CHANGELOG=$(printf '%s\n' "$COMMITS" | awk 'NF { printf "%s%s", sep, $0; sep="；" }')
+    if [ -z "$CHANGELOG" ]; then
+      CHANGELOG="维护与细节优化"
+    fi
     
     TARGET_REPOS=("yuexps/FnDepot")
 
@@ -27,6 +38,7 @@
       
       if [ -f "fnpack.json" ]; then
         jq --arg ver "$VERSION" \
+           --arg changelog "$CHANGELOG" \
            --arg x86_url "$X86_URL" \
            --arg x86_sha "$X86_SHA256" \
            --argjson x86_size "$X86_SIZE" \
@@ -35,6 +47,7 @@
            --argjson arm_size "$ARM_SIZE" \
            '
            .apps["deepseek.harness"].releases[$ver] = {
+             "changelog": $changelog,
              "packages": {
                "x86": {
                  "download_url": $x86_url,

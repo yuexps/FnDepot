@@ -1,0 +1,10 @@
+#!/bin/bash
+
+### This script is called after the user uninstalls the application.
+
+# 如果用户选择删除数据，则移除kvrocks-data-fnos卷
+if [ "$wizard_data_action" = "delete" ]; then
+    docker volume rm kvrocks-data-fnos 2>/dev/null || true
+fi
+
+exit 0

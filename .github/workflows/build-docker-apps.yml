@@ -1,0 +1,124 @@
+name: Build Docker Apps for fnOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_app:
+        description: '选择要打包发布的 Docker 应用'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - lunatv
+          - lunatv-enhanced
+          - firefox-docker
+
+concurrency:
+  group: build-docker-apps
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Shanghai
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  FNPACK_BIN: tools/fnpack-1.3.4-linux-amd64
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Build, release and update fnpack.json
+        env:
+          TARGET_APP: ${{ github.event.inputs.target_app }}
+          DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
+          DEVELOPER_CRT: ${{ secrets.DEVELOPER_CRT }}
+        run: |
+          trap 'rm -f /tmp/developer.key /tmp/developer.crt' EXIT
+
+          chmod +x "${FNPACK_BIN}"
+          sudo cp "${FNPACK_BIN}" /usr/local/bin/fnpack
+
+          FNPACK_ARGS=("--nosign")
+          if [ -n "$DEVELOPER_KEY" ] && [ -n "$DEVELOPER_CRT" ]; then
+            printf '%s' "$DEVELOPER_KEY" | tr -d '\r\n ' | base64 -d > /tmp/developer.key
+            printf '%s' "$DEVELOPER_CRT" | tr -d '\r\n ' | base64 -d > /tmp/developer.crt
+            chmod 600 /tmp/developer.key
+            FNPACK_ARGS=("--key" "/tmp/developer.key" "--cert" "/tmp/developer.crt")
+          fi
+
+          if [ "$TARGET_APP" = "all" ]; then
+            APPS=("lunatv" "lunatv-enhanced" "firefox-docker")
+          else
+            APPS=("$TARGET_APP")
+          fi
+
+          for APP in "${APPS[@]}"; do
+            APP_DIR="${APP}/fnpack"
+            MANIFEST="${APP_DIR}/manifest"
+            VERSION=$(grep -E '^[[:space:]]*version[[:space:]]*=' "$MANIFEST" | head -n 1 | awk -F'=' '{gsub(/[ \t\r]/,"",$2); print $2}')
+            CHANGELOG=$(grep -E '^[[:space:]]*changelog[[:space:]]*=' "$MANIFEST" | head -n 1 | cut -d'=' -f2- | sed 's/^[ \t]*//;s/[ \t\r]*$//')
+            TAG="${APP}-v${VERSION}"
+            FPK_FILE="${APP}.fpk"
+
+            echo "=== Building ${APP} v${VERSION} ==="
+            (cd "$APP_DIR" && rm -f *.fpk && fnpack build "${FNPACK_ARGS[@]}")
+            BUILT_FPK=$(ls "${APP_DIR}"/*.fpk | head -n 1)
+            mv "$BUILT_FPK" "./${FPK_FILE}"
+
+            # 创建或覆盖对应 Release
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "./${FPK_FILE}" --clobber
+            else
+              NOTES="${CHANGELOG:-Release ${APP} v${VERSION}}"
+              gh release create "$TAG" "./${FPK_FILE}" --title "${APP} v${VERSION}" --notes "$NOTES"
+            fi
+
+            FPK_SIZE=$(stat -c %s "./${FPK_FILE}")
+            FPK_SHA256=$(sha256sum "./${FPK_FILE}" | awk '{print $1}')
+            FPK_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${FPK_FILE}"
+
+            jq --arg app "$APP" \
+               --arg ver "$VERSION" \
+               --arg changelog "$CHANGELOG" \
+               --arg url "$FPK_URL" \
+               --arg sha "$FPK_SHA256" \
+               --argjson size "$FPK_SIZE" \
+               '
+               .apps[$app].platform = ["all"]
+               | .apps[$app].releases[$ver] = (
+                   (if $changelog != "" then { "changelog": $changelog } else {} end)
+                   + {
+                     "packages": {
+                       "all": {
+                         "download_url": $url,
+                         "sha256": $sha,
+                         "size": $size
+                       }
+                     }
+                   }
+                 )
+               ' fnpack.json > fnpack.json.tmp && mv fnpack.json.tmp fnpack.json
+
+            rm -f "./${FPK_FILE}"
+          done
+
+      - name: Commit and push fnpack.json
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add fnpack.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(docker-apps): update ${{ github.event.inputs.target_app }} release [skip ci]"
+            BRANCH=$(git rev-parse --abbrev-ref HEAD)
+            git pull --rebase origin "$BRANCH"
+            git push origin "$BRANCH"
+          fi

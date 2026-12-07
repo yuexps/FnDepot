@@ -1,0 +1,14 @@
+{
+    ".url": {
+        "qwenpaw_yuexps.Application": {
+            "title": "QwenPaw",
+            "icon": "images/icon_{0}.png",
+            "type": "iframe",
+            "protocol": "http",
+            "gatewaySocket": "web.sock",
+            "gatewayPrefix": "/app/qwenpaw_yuexps",
+            "url": "/app/qwenpaw_yuexps/",
+            "allUsers": false
+        }
+    }
+}

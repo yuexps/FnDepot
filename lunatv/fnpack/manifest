@@ -1,0 +1,13 @@
+appname               = lunatv
+version               = 1.0.1
+display_name          = LunaTV
+desc                  = 是一个开箱即用的、跨平台的影视聚合播放器。它基于 Next.js 14 + Tailwind CSS + TypeScript 构建，支持多资源搜索、在线播放、收藏同步、播放记录、云端存储，让你可以随时随地畅享海量免费影视内容。
+platform              = all
+source                = thirdparty
+maintainer            = MoonTechLab
+maintainer_url        = https://github.com/MoonTechLab/LunaTV
+distributor           = yuexps
+distributor_url       = https://github.com/yuexps/FnDepot
+desktop_uidir         = ui
+desktop_applaunchname = lunatv.Application
+changelog             = 适配全架构 (x86/arm) 与 fnpack 1.3.4 规范

@@ -1,0 +1,357 @@
+#!/bin/bash
+# 公共函数库(仿自FnDepot)
+# 所有 cmd 脚本共用的函数和变量
+
+# 应用信息
+APP_NAME="QwenPaw"
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+GATEWAY_LOG_FILE="${TRIM_PKGVAR}/fngateway.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+
+# 路径
+QWENPAW_VENV="${TRIM_PKGVAR}/venv"  # Python 虚拟环境
+QWENPAW_SRC="${TRIM_APPDEST}/server" # QwenPaw 源码目录
+
+# 端口
+QWENPAW_PORT="${qwenpaw_webui_port}"
+
+# 环境变量
+export HOME="${TRIM_PKGVAR}/data"
+export QWENPAW_WORKING_DIR="${TRIM_PKGVAR}/data/.qwenpaw"
+export QWENPAW_DEPENDENCY_STATE_DIR="${TRIM_PKGVAR}/data/.qwenpaw/dependency-environments"
+mkdir -p "${QWENPAW_DEPENDENCY_STATE_DIR}"
+export PYTHONPATH="${QWENPAW_SRC}:${PYTHONPATH}"
+export PIP_CACHE_DIR="${TRIM_PKGVAR}/.pip_cache"
+export QWENPAW_AUTH_ENABLED=true
+export QWENPAW_AUTH_USERNAME="${qwenpaw_auth_username}"
+export QWENPAW_AUTH_PASSWORD="${qwenpaw_auth_password}"
+
+# Node.js (可选)
+export PATH="/var/apps/nodejs_v22/target/bin:$PATH"
+export npm_config_cache="${TRIM_PKGVAR}/.npm-cache"
+export npm_config_tmp="${TRIM_PKGVAR}/.npm-tmp"
+
+# Playwright 浏览器(FnDepot安装Chrome-for-Testing-yuexps)
+export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/var/apps/Chrome-for-Testing-yuexps/target/chrome-headless-shell"
+
+# 日志轮转函数 (单文件超3MB轮转，日期命名，保留最近3个备份)
+rotate_log() {
+    local target_log="$1"
+    local max_size=$((3 * 1024 * 1024))
+    local max_backups=3
+
+    if [ -f "${target_log}" ]; then
+        local current_size=$(stat -c%s "${target_log}" 2>/dev/null || wc -c < "${target_log}" 2>/dev/null || echo 0)
+        if [ "${current_size}" -ge "${max_size}" ]; then
+            local log_dir=$(dirname "${target_log}")
+            local log_base=$(basename "${target_log}" .log)
+            local timestamp=$(date '+%Y%m%d_%H%M%S')
+            local backup_file="${log_dir}/${log_base}_${timestamp}.log"
+
+            mv "${target_log}" "${backup_file}"
+            touch "${target_log}"
+
+            # 清理超出数量的旧备份
+            ls -1t "${log_dir}/${log_base}_"*.log 2>/dev/null | tail -n +$((max_backups + 1)) | xargs -r rm -f
+        fi
+    fi
+}
+
+# 日志函数
+log_msg() {
+    mkdir -p "$(dirname "${LOG_FILE}")"
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "${LOG_FILE}"
+}
+
+err_msg() {
+    if [ -n "${TRIM_TEMP_LOGFILE}" ]; then
+        echo "$1" >> "${TRIM_TEMP_LOGFILE}"
+    fi
+    log_msg "ERROR: $1"
+    exit 1
+}
+
+# 检查进程
+check_process() {
+    local pid=$1
+    if kill -0 "${pid}" 2>/dev/null; then
+        return 0 # process exist
+    else
+        return 1 # process not exist
+    fi
+}
+
+# 检查应用状态
+status() {
+    rotate_log "${LOG_FILE}"
+    rotate_log "${GATEWAY_LOG_FILE}"
+
+    if [ -f "${PID_FILE}" ]; then
+        local pid=$(cat "${PID_FILE}")
+        if check_process "${pid}"; then
+            return 0 # 运行中
+        fi
+    fi
+    return 3 # 未运行
+}
+
+# 启动应用
+start_process() {
+    # 检查是否已经在运行
+    if [ -f "${PID_FILE}" ]; then
+        local pid=$(cat "${PID_FILE}")
+        if check_process "${pid}"; then
+            log_msg "${APP_NAME} 服务已在运行，PID: ${pid}"
+            return 0
+        fi
+    fi
+
+    # 启动前检查并轮转日志
+    rotate_log "${LOG_FILE}"
+    rotate_log "${GATEWAY_LOG_FILE}"
+
+    log_msg "正在启动 ${APP_NAME} ..."
+
+    # Python 虚拟环境路径
+    local python="${QWENPAW_VENV}/bin/python3"
+    if [ ! -x "${python}" ]; then
+        err_msg "${APP_NAME} 启动失败：Python 虚拟环境不存在"
+        return 1
+    fi
+
+    # 启动QwenPaw服务
+    log_msg "启动 ${APP_NAME}，端口: ${QWENPAW_PORT}"
+    nohup "${python}" -m qwenpaw app --host 0.0.0.0 --port ${QWENPAW_PORT} \
+        >> "${LOG_FILE}" 2>&1 &
+    local app_pid=$!
+    echo ${app_pid} > "${PID_FILE}"
+
+    # 启动网关服务
+    nohup "${python}" -u "${TRIM_APPDEST}/fngateway.py" \
+        --listen "${QWENPAW_PORT}" \
+        --socket "${TRIM_APPDEST}/web.sock" \
+        --prefix "/app/qwenpaw_yuexps" \
+        >> "${GATEWAY_LOG_FILE}" 2>&1 &
+
+    sleep 2
+    if check_process "${app_pid}"; then
+        log_msg "${APP_NAME} 启动成功，PID: ${app_pid}"
+        return 0
+    else
+        rm -f "${PID_FILE}"
+        err_msg "${APP_NAME} 启动失败，请查看日志: ${LOG_FILE}"
+        return 1
+    fi
+}
+
+# 停止应用
+stop_process() {
+    log_msg "正在停止 ${APP_NAME} 服务..."
+
+    # 停止网关
+    pkill -f "${TRIM_APPDEST}/fngateway.py" 2>/dev/null
+    rm -f "${TRIM_APPDEST}/web.sock"
+
+    # 检查 PID 文件是否存在
+    if [ -f "${PID_FILE}" ]; then
+        local pid=$(cat "${PID_FILE}")
+
+        if check_process "${pid}"; then
+            log_msg "停止 ${APP_NAME} 服务进程，PID: ${pid}"
+
+            # 发送 SIGTERM 信号
+            kill "${pid}" 2>/dev/null
+
+            # 等待进程结束（最多等待 10 秒）
+            local wait_count=0
+            while check_process "${pid}" && [ ${wait_count} -lt 20 ]; do
+                sleep 0.5
+                wait_count=$((wait_count + 1))
+            done
+
+            # 如果进程还在运行，强制终止
+            if check_process "${pid}"; then
+                log_msg "进程未响应，强制终止"
+                kill -9 "${pid}" 2>/dev/null
+            fi
+
+            log_msg "${APP_NAME} 服务已停止"
+        else
+            log_msg "${APP_NAME} 服务进程不存在"
+        fi
+
+        # 删除 PID 文件
+        rm -f "${PID_FILE}"
+    else
+        log_msg "PID 文件不存在，${APP_NAME} 服务可能未运行"
+    fi
+
+    return 0
+}
+
+# 安装前初始化
+install_init() {
+    log_msg "执行安装前的准备工作..."
+
+    # 校验端口是否被占用
+    if netstat -tuln 2>/dev/null | grep -q ":${QWENPAW_PORT} "; then
+        err_msg "Error: 端口 ${QWENPAW_PORT} 已被使用！"
+        return 1
+    fi
+
+    return 0
+}
+
+# 安装后回调
+install_callback() {
+    log_msg "执行安装后的初始化工作..."
+
+    # 创建 Python 虚拟环境（使用系统 Python）
+    log_msg "创建 Python 虚拟环境..."
+    local PYTHON_BIN="/usr/bin/python3"
+    if [ ! -x "${PYTHON_BIN}" ]; then
+        err_msg "未找到系统 Python（${PYTHON_BIN}）"
+        return 1
+    fi
+
+    log_msg "使用 Python: ${PYTHON_BIN} $("${PYTHON_BIN}" --version 2>&1)"
+
+    # 创建 venv
+    if [ ! -d "${QWENPAW_VENV}" ] || [ ! -x "${QWENPAW_VENV}/bin/python3" ]; then
+        log_msg "正在创建虚拟环境..."
+        ${PYTHON_BIN} -m venv "${QWENPAW_VENV}" >> "${LOG_FILE}" 2>&1
+        if [ ! -x "${QWENPAW_VENV}/bin/python3" ]; then
+            err_msg "Python 虚拟环境创建失败"
+            return 1
+        fi
+    else
+        log_msg "虚拟环境已存在，跳过创建"
+    fi
+    log_msg "Python 环境就绪: $("${QWENPAW_VENV}/bin/python3" --version)"
+
+    # 安装依赖
+    log_msg "安装 QwenPaw 依赖..."
+    local pip="${QWENPAW_VENV}/bin/pip"
+    mkdir -p "${PIP_CACHE_DIR}"
+
+    # 设置国内镜像源
+    "${pip}" config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple/
+    "${pip}" config set global.extra-index-url https://mirrors.aliyun.com/pypi/simple/
+
+    # 2.3.0 的 setup.py 带 build_py 钩子，需要较新的 setuptools（官方 Dockerfile pin <82）
+    log_msg "升级 pip / setuptools / wheel ..."
+    "${pip}" install --upgrade --default-timeout=30 --retries 3 \
+        "pip>=24" "setuptools>=68,<82" wheel >> "${LOG_FILE}" 2>&1
+
+    # 2.3.0 起频道依赖拆到 [channels] extra，不加会丢失钉钉/飞书/微信/TG/Discord
+    log_msg "正在安装项目并同步依赖（channels extra）..."
+    "${pip}" install --default-timeout=30 --retries 3 -e "${QWENPAW_SRC}[channels]" \
+        >> "${LOG_FILE}" 2>&1
+
+    if [ $? -ne 0 ]; then
+        err_msg "依赖安装失败，请检查网络连接或查看日志: ${LOG_FILE}"
+        return 1
+    fi
+    log_msg "依赖安装完成"
+
+    # 快速应用默认配置
+    local config_file="${QWENPAW_WORKING_DIR}/config.json"
+    if [ ! -f "${config_file}" ]; then
+        log_msg "未检测到配置文件，正在初始化 ${APP_NAME} ..."
+        local python="${QWENPAW_VENV}/bin/python3"
+        "${python}" -m qwenpaw init --defaults --accept-security >> "${LOG_FILE}" 2>&1
+        log_msg "${APP_NAME} 初始化完成"
+    else
+        log_msg "检测到现有配置，跳过初始化步骤"
+    fi
+
+    # 软链挂载
+    log_msg "软链日志文件..."
+    rm -rf "/var/apps/qwenpaw_yuexps/shares/qwenpaw_yuexps/info.log"
+    ln -sf "${LOG_FILE}" "/var/apps/qwenpaw_yuexps/shares/qwenpaw_yuexps/info.log" >> "${LOG_FILE}" 2>&1
+    rm -rf "/var/apps/qwenpaw_yuexps/shares/qwenpaw_yuexps/fngateway.log"
+    ln -sf "${GATEWAY_LOG_FILE}" "/var/apps/qwenpaw_yuexps/shares/qwenpaw_yuexps/fngateway.log" >> "${LOG_FILE}" 2>&1
+
+    return 0
+}
+
+# 卸载前初始化
+uninstall_init() {
+    log_msg "执行卸载前的准备工作..."
+    # 停止应用
+    stop_process
+    log_msg "卸载前准备完成"
+    return 0
+}
+
+# 卸载后回调
+uninstall_callback() {
+    log_msg "执行卸载后的清理工作..."
+    # 清理 PID 文件
+    rm -f "${PID_FILE}"
+
+    # 根据用户选择删除数据
+    if [ "$qwenpaw_data_action" = "delete" ]; then
+        rm -rf ${TRIM_DATA_SHARE_PATHS%%:*}
+        rm -rf ${TRIM_PKGVAR}
+    fi
+
+    log_msg "卸载后清理完成"
+    return 0
+}
+
+# 升级前初始化
+upgrade_init() {
+    log_msg "执行升级前的准备工作..."
+    stop_process
+    log_msg "升级前准备完成"
+    return 0
+}
+
+# 升级后回调
+upgrade_callback() {
+    log_msg "执行升级后的处理工作..."
+
+    # venv 位于 TRIM_PKGVAR（数据区），fpk 升级只替换 app/ 目录。
+    # 2.3.0 新增 PyJWT / filelock / markdown-it-py，并变更 reme-* / agentscope
+    # 约束，不在这里重装依赖，升级后启动必然 ImportError 或版本冲突。
+    local pip="${QWENPAW_VENV}/bin/pip"
+    if [ ! -x "${pip}" ]; then
+        err_msg "Python 虚拟环境不存在，无法完成依赖升级（请卸载时选择保留数据后重装）"
+        return 1
+    fi
+
+    "${pip}" config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple/ >> "${LOG_FILE}" 2>&1
+    "${pip}" config set global.extra-index-url https://mirrors.aliyun.com/pypi/simple/ >> "${LOG_FILE}" 2>&1
+    "${pip}" install --upgrade --default-timeout=30 --retries 3 \
+        "pip>=24" "setuptools>=68,<82" wheel >> "${LOG_FILE}" 2>&1
+
+    log_msg "重新安装 QwenPaw 依赖（channels extra）..."
+    "${pip}" install --default-timeout=30 --retries 3 -e "${QWENPAW_SRC}[channels]" \
+        >> "${LOG_FILE}" 2>&1
+    if [ $? -ne 0 ]; then
+        err_msg "依赖升级失败，请查看日志: ${LOG_FILE}"
+        return 1
+    fi
+
+    # app/ 被整体替换，重建共享目录里的日志软链
+    mkdir -p "/var/apps/qwenpaw_yuexps/shares/qwenpaw_yuexps"
+    ln -sf "${LOG_FILE}" "/var/apps/qwenpaw_yuexps/shares/qwenpaw_yuexps/info.log" >> "${LOG_FILE}" 2>&1
+    ln -sf "${GATEWAY_LOG_FILE}" "/var/apps/qwenpaw_yuexps/shares/qwenpaw_yuexps/fngateway.log" >> "${LOG_FILE}" 2>&1
+
+    log_msg "依赖升级完成"
+    return 0
+}
+
+# 配置初始化
+config_init() {
+    log_msg "执行配置初始化..."
+    return 0
+}
+
+# 配置回调
+config_callback() {
+    log_msg "执行配置回调..."
+    return 0
+}

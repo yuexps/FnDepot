@@ -1,0 +1,33 @@
+[
+    {
+        "stepTitle": "初始化",
+        "items": [
+            {
+                "type": "radio",
+                "field": "wizard_type",
+                "label": "版本选择",
+                "initValue": "1",
+                "options": [
+                    {
+                        "label": "兼容",
+                        "value": "1"
+                    },
+                    {
+                        "label": "性能",
+                        "value": "2"
+                    }
+                ],
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请选择运行版本"
+                    }
+                ]
+            },
+            {
+                "type": "tips",
+                "helpText": "<strong>说明：</strong><br/>• <strong>兼容</strong>: 标准JS可在任何浏览器上运行。<br/>• <strong>性能</strong>: WASM-GC可提供更好的性能，需使用最新Chrome浏览器。"
+            }
+        ]
+    }
+]

@@ -1,0 +1,24 @@
+# 第三方上游下载内容（由 CI 或本地构建期准备，不入库）
+v2raya/fnpack/app/x86/
+v2raya/fnpack/app/arm/
+v2raya/fnpack/app/geo/
+qwenpaw_yuexps/fnpack/app/server/
+Lucky.yuexps/fnpack/app/bin/
+Chrome-for-Testing-yuexps/fnpack/app/
+EaglercraftX-1.8.8/fnpack/app/www/
+mcsmanager/fnpack/app/server/daemon/
+mcsmanager/fnpack/app/server/web/
+reader/fnpack/app/*.jar
+
+# 构建临时产物与本地工具
+**/fnpack/*.fpk
+fnpack.exe
+*.tmp
+developer.key
+developer.crt
+developer.csr
+
+# 系统与缓存文件
+.DS_Store
+__pycache__/
+*.pyc

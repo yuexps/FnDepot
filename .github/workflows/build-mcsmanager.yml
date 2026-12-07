@@ -1,0 +1,176 @@
+name: Build MCSManager for fnOS
+
+on:
+  schedule:
+    - cron: '0 2 * * 5' # 每周五 10:00 (Asia/Shanghai) 检查更新
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: '是否强制重新构建打包'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: build-mcsmanager
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Shanghai
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  APP_DIR: mcsmanager/fnpack
+  FNPACK_BIN: tools/fnpack-1.3.4-linux-amd64
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Check latest MCSManager release
+        id: check
+        env:
+          FORCE_BUILD: ${{ github.event.inputs.force_build || 'false' }}
+        run: |
+          RELEASE_JSON=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" https://api.github.com/repos/MCSManager/MCSManager/releases/latest)
+          LATEST_VER=$(echo "$RELEASE_JSON" | jq -r '.tag_name // empty' | sed 's/^v//')
+          DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | contains("linux_release")) | .browser_download_url' | head -n 1)
+
+          if [ -z "$LATEST_VER" ] || [ -z "$DOWNLOAD_URL" ] || [ "$DOWNLOAD_URL" = "null" ]; then
+            echo "获取 MCSManager 最新版本或 linux_release 资产失败"
+            exit 1
+          fi
+
+          CURRENT_VER=$(grep -E '^[[:space:]]*version[[:space:]]*=' "${APP_DIR}/manifest" | head -n 1 | awk -F'=' '{gsub(/[ \t\r]/,"",$2); print $2}')
+          echo "上游最新版本: ${LATEST_VER}, 当前记录版本: ${CURRENT_VER}"
+
+          if [ "$FORCE_BUILD" = "true" ] || [ "$LATEST_VER" != "$CURRENT_VER" ]; then
+            echo "need_build=true" >> "$GITHUB_OUTPUT"
+            echo "version=${LATEST_VER}" >> "$GITHUB_OUTPUT"
+            echo "download_url=${DOWNLOAD_URL}" >> "$GITHUB_OUTPUT"
+          else
+            echo "已是最新版本，跳过构建"
+            echo "need_build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download upstream release and pack FPK
+        if: steps.check.outputs.need_build == 'true'
+        env:
+          DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
+          DEVELOPER_CRT: ${{ secrets.DEVELOPER_CRT }}
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          DOWNLOAD_URL="${{ steps.check.outputs.download_url }}"
+          trap 'rm -f /tmp/developer.key /tmp/developer.crt; rm -rf /tmp/mcs_dl /tmp/mcs_pack' EXIT
+
+          mkdir -p /tmp/mcs_dl
+          curl -fsSL --retry 3 "$DOWNLOAD_URL" -o /tmp/mcs_dl/mcs.tar.gz
+          tar -xzf /tmp/mcs_dl/mcs.tar.gz -C /tmp/mcs_dl
+
+          D_SRC=$(find /tmp/mcs_dl -type d -name "daemon" | head -n 1)
+          W_SRC=$(find /tmp/mcs_dl -type d -name "web" | head -n 1)
+          if [ -z "$D_SRC" ] || [ -z "$W_SRC" ]; then
+            echo "压缩包内未找到 daemon 或 web 目录"
+            exit 1
+          fi
+
+          cp -r "${APP_DIR}" /tmp/mcs_pack
+          mkdir -p /tmp/mcs_pack/app/server/daemon /tmp/mcs_pack/app/server/web
+          cp -r "${D_SRC}/." /tmp/mcs_pack/app/server/daemon/
+          cp -r "${W_SRC}/." /tmp/mcs_pack/app/server/web/
+          # 删除 node_modules（安装时由 install_callback 安装）
+          rm -rf /tmp/mcs_pack/app/server/daemon/node_modules /tmp/mcs_pack/app/server/web/node_modules
+
+          sed -i "s/^version[[:space:]]*=.*/version               = ${VERSION}/" /tmp/mcs_pack/manifest
+          sed -i "s|^changelog[[:space:]]*=.*|changelog             = 更新 MCSManager 到 v${VERSION}|" /tmp/mcs_pack/manifest
+
+          chmod +x "${FNPACK_BIN}"
+          sudo cp "${FNPACK_BIN}" /usr/local/bin/fnpack
+
+          FNPACK_ARGS=("--nosign")
+          if [ -n "$DEVELOPER_KEY" ] && [ -n "$DEVELOPER_CRT" ]; then
+            printf '%s' "$DEVELOPER_KEY" | tr -d '\r\n ' | base64 -d > /tmp/developer.key
+            printf '%s' "$DEVELOPER_CRT" | tr -d '\r\n ' | base64 -d > /tmp/developer.crt
+            chmod 600 /tmp/developer.key
+            FNPACK_ARGS=("--key" "/tmp/developer.key" "--cert" "/tmp/developer.crt")
+          fi
+
+          (cd /tmp/mcs_pack && fnpack build "${FNPACK_ARGS[@]}")
+          mv /tmp/mcs_pack/*.fpk ./mcsmanager.fpk
+
+          # 同步更新仓库内 manifest 版本
+          sed -i "s/^version[[:space:]]*=.*/version               = ${VERSION}/" "${APP_DIR}/manifest"
+          sed -i "s|^changelog[[:space:]]*=.*|changelog             = 更新 MCSManager 到 v${VERSION}|" "${APP_DIR}/manifest"
+
+      - name: Upload FPK artifact
+        if: steps.check.outputs.need_build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcsmanager-${{ steps.check.outputs.version }}
+          path: mcsmanager.fpk
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: steps.check.outputs.need_build == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: mcsmanager-v${{ steps.check.outputs.version }}
+          name: MCSManager for fnOS v${{ steps.check.outputs.version }}
+          body: |
+            MCSManager 版本: v${{ steps.check.outputs.version }}
+            上游更新日志: https://github.com/MCSManager/MCSManager/releases/tag/v${{ steps.check.outputs.version }}
+          files: mcsmanager.fpk
+          draft: false
+          prerelease: false
+
+      - name: Update fnpack.json
+        if: steps.check.outputs.need_build == 'true'
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          TAG="mcsmanager-v${VERSION}"
+          CHANGELOG="更新 MCSManager 到 v${VERSION}"
+          FPK_FILE="mcsmanager.fpk"
+
+          FPK_SIZE=$(stat -c %s "$FPK_FILE")
+          FPK_SHA256=$(sha256sum "$FPK_FILE" | awk '{print $1}')
+          FPK_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${FPK_FILE}"
+
+          jq --arg ver "$VERSION" \
+             --arg changelog "$CHANGELOG" \
+             --arg url "$FPK_URL" \
+             --arg sha "$FPK_SHA256" \
+             --argjson size "$FPK_SIZE" \
+             '
+             .apps["mcsmanager"].platform = ["all"]
+             | .apps["mcsmanager"].releases[$ver] = {
+                 "changelog": $changelog,
+                 "packages": {
+                   "all": {
+                     "download_url": $url,
+                     "sha256": $sha,
+                     "size": $size
+                   }
+                 }
+               }
+             ' fnpack.json > fnpack.json.tmp && mv fnpack.json.tmp fnpack.json
+
+      - name: Commit and push changes
+        if: steps.check.outputs.need_build == 'true'
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add "${APP_DIR}/manifest" fnpack.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(mcsmanager): bump to ${{ steps.check.outputs.version }} [skip ci]"
+            BRANCH=$(git rev-parse --abbrev-ref HEAD)
+            git pull --rebase origin "$BRANCH"
+            git push origin "$BRANCH"
+          fi

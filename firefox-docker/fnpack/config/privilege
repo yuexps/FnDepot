@@ -1,0 +1,8 @@
+{
+    "defaults":
+    {
+        "run-as": "package"
+    },
+    "username": "docker-Firefox-Docker",
+    "groupname": "docker-Firefox-Docker"
+}

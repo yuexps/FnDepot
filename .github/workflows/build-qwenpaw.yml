@@ -1,0 +1,221 @@
+name: Build QwenPaw for fnOS
+
+on:
+  schedule:
+    - cron: '0 16 */3 * *' # 每三天 00:00 (Asia/Shanghai) 自动检查更新
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '是否强制重新构建打包'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: build-qwenpaw
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  APP_DIR: qwenpaw_yuexps/fnpack
+  FNPACK_BIN: tools/fnpack-1.3.4-linux-amd64
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      need_update: ${{ steps.check_update.outputs.need_update }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Get latest official QwenPaw version
+        id: version
+        run: |
+          RELEASE=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" https://api.github.com/repos/agentscope-ai/QwenPaw/releases/latest)
+          LATEST=$(echo "$RELEASE" | jq -r '.tag_name // empty' | sed 's/^v//')
+          if [ -z "$LATEST" ]; then
+            echo "获取官方最新 QwenPaw 版本失败"
+            exit 1
+          fi
+          echo "version=${LATEST}" >> "$GITHUB_OUTPUT"
+          echo "Latest QwenPaw version: ${LATEST}"
+
+      - name: Check if update needed
+        id: check_update
+        run: |
+          CURRENT_VERSION=$(grep -o "更新 QwenPaw 到 v.* 版本" "${APP_DIR}/manifest" | sed 's/更新 QwenPaw 到 v//; s/ 版本//' || echo "")
+          LATEST_VERSION="${{ steps.version.outputs.version }}"
+          FORCE_BUILD="${{ github.event.inputs.force }}"
+
+          echo "Current packaged QwenPaw version: ${CURRENT_VERSION}"
+          echo "Latest official QwenPaw version: ${LATEST_VERSION}"
+          echo "Force build flag: ${FORCE_BUILD}"
+
+          if [ "$FORCE_BUILD" = "true" ] || [ "$CURRENT_VERSION" != "$LATEST_VERSION" ]; then
+            echo "need_update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "need_update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.need_update == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Download official QwenPaw
+        run: |
+          mkdir -p /tmp/qwenpaw_src
+          curl -fsSL "https://github.com/agentscope-ai/QwenPaw/archive/refs/tags/v${{ needs.check.outputs.version }}.zip" -o /tmp/qwenpaw_src/QwenPaw.zip
+          unzip -q /tmp/qwenpaw_src/QwenPaw.zip -d /tmp/qwenpaw_src
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          # 对齐上游 .nvmrc
+          node-version: '22.23.4'
+          cache: 'npm'
+          cache-dependency-path: /tmp/qwenpaw_src/QwenPaw-*/console/package-lock.json
+
+      - name: Build frontend console
+        env:
+          # 前端构建期 basename，须与网关前缀一致
+          VITE_CONSOLE_BASENAME: /app/qwenpaw_yuexps
+        run: |
+          cd /tmp/qwenpaw_src/QwenPaw-*/console
+          npm ci --include=dev
+          npm run build
+
+      - name: Prepare app/server for packaging
+        run: |
+          SRC_DIR=$(echo /tmp/qwenpaw_src/QwenPaw-*)
+
+          rm -rf "${SRC_DIR}/src/qwenpaw/console"
+          mkdir -p "${SRC_DIR}/src/qwenpaw/console"
+          cp -R "${SRC_DIR}/console/dist/." "${SRC_DIR}/src/qwenpaw/console/"
+
+          rm -rf "${APP_DIR}/app/server"
+          mkdir -p "${APP_DIR}/app/server"
+          cp -r "${SRC_DIR}/src" "${APP_DIR}/app/server/"
+          cp -r "${SRC_DIR}/packages" "${APP_DIR}/app/server/"
+          cp -r "${SRC_DIR}/plugins" "${APP_DIR}/app/server/"
+          # setup.py build_py 钩子依赖 scripts/
+          cp -r "${SRC_DIR}/scripts" "${APP_DIR}/app/server/"
+          cp -f "${SRC_DIR}/README.md" "${APP_DIR}/app/server/"
+          cp -f "${SRC_DIR}/pyproject.toml" "${APP_DIR}/app/server/"
+          cp -f "${SRC_DIR}/setup.py" "${APP_DIR}/app/server/"
+          cp -f "${SRC_DIR}/MANIFEST.in" "${APP_DIR}/app/server/"
+
+      - name: Update manifest
+        id: manifest
+        run: |
+          VERSION=$(date +%y.%-m.%-d)
+          CHANGELOG="更新 QwenPaw 到 v${{ needs.check.outputs.version }} 版本"
+          sed -i "s/^version\s*=.*/version               = ${VERSION}/" "${APP_DIR}/manifest"
+          sed -i "s|^changelog\s*=.*|changelog             = ${CHANGELOG}|" "${APP_DIR}/manifest"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "changelog=${CHANGELOG}" >> "$GITHUB_OUTPUT"
+          grep -E "^version|^changelog" "${APP_DIR}/manifest"
+
+      - name: Build FPK package
+        id: build
+        env:
+          DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
+          DEVELOPER_CRT: ${{ secrets.DEVELOPER_CRT }}
+        run: |
+          trap 'rm -f /tmp/developer.key /tmp/developer.crt' EXIT
+
+          chmod +x "${FNPACK_BIN}"
+          sudo cp "${FNPACK_BIN}" /usr/local/bin/fnpack
+
+          FNPACK_ARGS=("--nosign")
+          if [ -n "$DEVELOPER_KEY" ] && [ -n "$DEVELOPER_CRT" ]; then
+            printf '%s' "$DEVELOPER_KEY" | tr -d '\r\n ' | base64 -d > /tmp/developer.key
+            printf '%s' "$DEVELOPER_CRT" | tr -d '\r\n ' | base64 -d > /tmp/developer.crt
+            chmod 600 /tmp/developer.key
+            FNPACK_ARGS=("--key" "/tmp/developer.key" "--cert" "/tmp/developer.crt")
+          fi
+
+          (cd "${APP_DIR}" && fnpack build "${FNPACK_ARGS[@]}")
+          FPK_PATH=$(ls "${APP_DIR}"/*.fpk | head -n 1)
+          FPK_FILE=$(basename "$FPK_PATH")
+          mv "$FPK_PATH" "./${FPK_FILE}"
+
+          # 清理临时上游源码，不提交到 FnDepot Git 仓库
+          rm -rf "${APP_DIR}/app/server" /tmp/qwenpaw_src
+
+          echo "fpk_file=${FPK_FILE}" >> "$GITHUB_OUTPUT"
+          echo "FPK package built: ${FPK_FILE}"
+
+      - name: Upload FPK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QwenPaw-${{ needs.check.outputs.version }}
+          path: ${{ steps.build.outputs.fpk_file }}
+          retention-days: 30
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: qwenpaw-v${{ steps.manifest.outputs.version }}
+          name: QwenPaw for fnOS v${{ steps.manifest.outputs.version }}
+          body: "${{ steps.manifest.outputs.changelog }}"
+          files: |
+            ${{ steps.build.outputs.fpk_file }}
+          draft: false
+          prerelease: false
+
+      - name: Update fnpack.json
+        run: |
+          VERSION="${{ steps.manifest.outputs.version }}"
+          TAG_NAME="qwenpaw-v${VERSION}"
+          CHANGELOG="${{ steps.manifest.outputs.changelog }}"
+          FPK_FILE="${{ steps.build.outputs.fpk_file }}"
+
+          FPK_SIZE=$(stat -c %s "$FPK_FILE")
+          FPK_SHA256=$(sha256sum "$FPK_FILE" | awk '{print $1}')
+          FPK_URL="https://github.com/${{ github.repository }}/releases/download/${TAG_NAME}/${FPK_FILE}"
+
+          jq --arg ver "$VERSION" \
+             --arg changelog "$CHANGELOG" \
+             --arg fpk_url "$FPK_URL" \
+             --arg fpk_sha "$FPK_SHA256" \
+             --argjson fpk_size "$FPK_SIZE" \
+             '
+             .apps["qwenpaw_yuexps"].releases[$ver] = {
+               "changelog": $changelog,
+               "packages": {
+                 "all": {
+                   "download_url": $fpk_url,
+                   "sha256": $fpk_sha,
+                   "size": $fpk_size
+                 }
+               }
+             }
+             ' fnpack.json > fnpack.json.tmp && mv fnpack.json.tmp fnpack.json
+
+      - name: Commit and push changes
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add "${APP_DIR}/manifest" fnpack.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(qwenpaw): bump to ${{ steps.manifest.outputs.version }} (QwenPaw v${{ needs.check.outputs.version }}) [skip ci]"
+            BRANCH=$(git rev-parse --abbrev-ref HEAD)
+            git pull --rebase origin "$BRANCH"
+            git push origin "$BRANCH"
+          fi

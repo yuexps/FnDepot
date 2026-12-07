@@ -1,0 +1,224 @@
+[
+    {
+        "stepTitle": "网络配置",
+        "items": [
+            {
+                "type": "text",
+                "field": "Firefox_Docker_Port",
+                "label": "Web 端口",
+                "initValue": "2297",
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请输入端口号"
+                    },
+                    {
+                        "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                        "message": "端口号必须为1-65535之间的数字"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "stepTitle": "鉴权设置",
+        "items": [
+            {
+                "type": "select",
+                "field": "Firefox_Web_Authentication",
+                "label": "Web 访问鉴权",
+                "initValue": "0",
+                "options": [
+                    {
+                        "label": "关闭",
+                        "value": "0"
+                    },
+                    {
+                        "label": "开启",
+                        "value": "1"
+                    }
+                ],
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请选择"
+                    }
+                ]
+            },
+            {
+                "type": "text",
+                "field": "Firefox_Web_Authentication_Username",
+                "label": "用户名",
+                "initValue": "",
+                "rules": []
+            },
+            {
+                "type": "password",
+                "field": "Firefox_Web_Authentication_Password",
+                "label": "密码",
+                "initValue": "",
+                "rules": []
+            },
+            {
+                "type": "tips",
+                "helpText": "如需启用鉴权，则必须开启 HTTPS 安全连接。否则无法启动Docker！"
+            }
+        ]
+    },
+    {
+        "stepTitle": "功能选项",
+        "items": [
+            {
+                "type": "select",
+                "field": "Firefox_Secure_Connection",
+                "label": "HTTPS 安全连接",
+                "initValue": "0",
+                "options": [
+                    {
+                        "label": "关闭",
+                        "value": "0"
+                    },
+                    {
+                        "label": "开启",
+                        "value": "1"
+                    }
+                ],
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请选择"
+                    }
+                ]
+            },
+            {
+                "type": "tips",
+                "helpText": "如启用鉴权，则必须开启 HTTPS 安全连接。否则无法启动Docker！"
+            },
+            {
+                "type": "select",
+                "field": "Firefox_Web_Audio",
+                "label": "音频支持",
+                "initValue": "1",
+                "options": [
+                    {
+                        "label": "开启",
+                        "value": "1"
+                    },
+                    {
+                        "label": "关闭",
+                        "value": "0"
+                    }
+                ],
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请选择"
+                    }
+                ]
+            },
+            {
+                "type": "select",
+                "field": "Firefox_Web_File_Manager",
+                "label": "文件管理器",
+                "initValue": "1",
+                "options": [
+                    {
+                        "label": "开启",
+                        "value": "1"
+                    },
+                    {
+                        "label": "关闭",
+                        "value": "0"
+                    }
+                ],
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请选择"
+                    }
+                ]
+            },
+            {
+                "type": "select",
+                "field": "Firefox_Web_Terminal",
+                "label": "Web 终端",
+                "initValue": "0",
+                "options": [
+                    {
+                        "label": "关闭",
+                        "value": "0"
+                    },
+                    {
+                        "label": "开启",
+                        "value": "1"
+                    }
+                ],
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请选择"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "stepTitle": "显示设置",
+        "items": [
+            {
+                "type": "text",
+                "field": "Firefox_Display_Width",
+                "label": "显示宽度 (px)",
+                "initValue": "1920",
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请输入显示宽度"
+                    },
+                    {
+                        "pattern": "^(8[0-9]{2}|9[0-9]{2}|[1-3][0-9]{3}|4[0-8][0-9]{2}|49[0-9][0-9])$",
+                        "message": "宽度范围 800-4999"
+                    }
+                ]
+            },
+            {
+                "type": "text",
+                "field": "Firefox_Display_Height",
+                "label": "显示高度 (px)",
+                "initValue": "1080",
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请输入显示高度"
+                    },
+                    {
+                        "pattern": "^(6[0-9]{2}|[7-9][0-9]{2}|[1-3][0-9]{3}|4[0-8][0-9]{2}|49[0-9][0-9])$",
+                        "message": "高度范围 600-4999"
+                    }
+                ]
+            },
+            {
+                "type": "select",
+                "field": "Firefox_Dark_Mode",
+                "label": "深色模式",
+                "initValue": "0",
+                "options": [
+                    {
+                        "label": "关闭",
+                        "value": "0"
+                    },
+                    {
+                        "label": "开启",
+                        "value": "1"
+                    }
+                ],
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请选择"
+                    }
+                ]
+            }
+        ]
+    }
+]

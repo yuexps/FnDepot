@@ -1,0 +1,13 @@
+{
+  ".url": {
+    "mcsmanager.Application": {
+      "title": "MCSManager",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "protocol": "http",
+      "port": "23333",
+      "url": "/",
+      "allUsers": false
+    }
+  }
+}

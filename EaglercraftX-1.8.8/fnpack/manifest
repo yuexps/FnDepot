@@ -1,0 +1,13 @@
+appname               = EaglercraftX-1.8.8
+version               = 1.8.8
+display_name          = EaglercraftX-1.8.8
+desc                  = """
+试试在浏览器中玩Minecraft吧！！！
+Eaglercraft的1.8.8版本，由lax1dude制作。这是目前最稳定且部署最广泛的Eaglercraft版本。
+"""
+platform              = all
+source                = thirdparty
+maintainer            = lax1dude
+distributor           = yuexps
+desktop_uidir         = ui
+desktop_applaunchname = EaglercraftX-1.8.8.Application

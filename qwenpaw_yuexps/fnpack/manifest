@@ -1,0 +1,25 @@
+appname               = qwenpaw_yuexps
+version               = 26.11.14
+display_name          = QwenPaw
+desc                  = """
+你的 AI 个人助理；安装极简、本地与云上均可部署；支持多端接入、能力轻松扩展。<br><br>
+核心能力：<br>
+由你掌控 — 记忆与个性化完全由你掌控，支持本地或云端部署。无第三方托管，无数据上传。<br>
+Skills 扩展 — 内置定时任务、PDF/Office 处理、新闻摘要等；自定义技能自动加载，无绑定。通过 Skills 决定 QwenPaw 能做什么。<br>
+多智能体协作 — 创建多个独立智能体，各司其职；启用协作技能，智能体间互相通信共同完成复杂任务。<br>
+多层安全防护 — 工具防护、文件访问控制、技能安全扫描，保障运行安全。<br>
+全域触达 — 钉钉、飞书、微信、Discord、Telegram 等频道，一个 QwenPaw 按需连接。<br>
+记忆进化与主动交互 — 智能体从交互中学习、反思经验、主动服务，越用越聪明。<br><br>
+可选依赖：<br>
+Chrome-for-Testing-yuexps — 浏览器控制，网页浏览、截图等技能<br>
+Node.js v22 — 部分技能执行环境，支持 Node.js 类型技能<br>
+"""
+platform              = all
+source                = thirdparty
+maintainer            = agentscope-ai
+maintainer_url        = https://github.com/agentscope-ai/QwenPaw
+distributor           = yuexps
+distributor_url       = https://github.com/yuexps/FnDepot
+desktop_uidir         = ui
+desktop_applaunchname = qwenpaw_yuexps.Application
+changelog             = 更新 QwenPaw 到 v2.3.0 版本

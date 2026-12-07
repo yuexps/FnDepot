@@ -1,0 +1,275 @@
+name: Build Lucky for fnOS
+
+on:
+  schedule:
+    - cron: '0 17 */3 * *' # 每三天 01:00 (Asia/Shanghai) 自动检查更新
+  workflow_dispatch:
+    inputs:
+      lucky_version:
+        description: '指定 Lucky 版本 (例如 3.8.1，留空则自动获取最新 3.x)'
+        required: false
+        default: ''
+        type: string
+      force_build:
+        description: '是否强制重新打包'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: build-lucky
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Shanghai
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  APP_DIR: Lucky.yuexps/fnpack
+  FNPACK_BIN: tools/fnpack-1.3.4-linux-amd64
+  RELEASE_BASE_URL: https://release.66666.host
+
+jobs:
+  build-and-pack:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Check for Lucky updates
+        id: check
+        env:
+          SPECIFIED_VERSION: ${{ github.event.inputs.lucky_version || '' }}
+          FORCE_BUILD: ${{ github.event.inputs.force_build || 'false' }}
+        run: |
+          CURRENT_VERSION=$(grep -E '^[[:space:]]*version[[:space:]]*=' "${APP_DIR}/manifest" | head -n 1 | awk -F'=' '{gsub(/[ \t\r]/,"",$2); print $2}')
+
+          if [ -n "$SPECIFIED_VERSION" ]; then
+            LATEST_VERSION="${SPECIFIED_VERSION#v}"
+            echo "使用指定 Lucky 版本: ${LATEST_VERSION}"
+          else
+            INDEX_HTML=$(curl -fsSL --retry 3 --max-time 30 "${RELEASE_BASE_URL}/")
+            LATEST_VERSION=$(echo "$INDEX_HTML" \
+              | grep -oE 'href="\./v3\.[0-9]+\.[0-9]+/"' \
+              | sed -E 's|href="\./v([^/]+)/"|\1|' \
+              | sort -V \
+              | tail -n 1)
+            if [ -z "$LATEST_VERSION" ]; then
+              echo "从 ${RELEASE_BASE_URL} 解析最新 3.x 版本失败"
+              exit 1
+            fi
+            echo "官方最新 Lucky 3.x 版本: ${LATEST_VERSION}"
+          fi
+
+          echo "当前已打包版本: ${CURRENT_VERSION}"
+
+          if [ -n "$SPECIFIED_VERSION" ] || [ "$FORCE_BUILD" = "true" ] || [ "$LATEST_VERSION" != "$CURRENT_VERSION" ]; then
+            echo "need_build=true" >> "$GITHUB_OUTPUT"
+            echo "version=${LATEST_VERSION}" >> "$GITHUB_OUTPUT"
+          else
+            echo "已是最新版本，跳过构建"
+            echo "need_build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and verify Lucky binaries
+        if: steps.check.outputs.need_build == 'true'
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          DIR_URL="${RELEASE_BASE_URL}/v${VERSION}/${VERSION}_lucky_docker"
+          X86_ARCHIVE="lucky_${VERSION}_Linux_x86_64_lucky_docker.tar.gz"
+          ARM_ARCHIVE="lucky_${VERSION}_Linux_arm64_lucky_docker.tar.gz"
+
+          rm -rf /tmp/lucky_dl /tmp/lucky_bin
+          mkdir -p /tmp/lucky_dl /tmp/lucky_bin/x86 /tmp/lucky_bin/arm
+
+          curl -fsSL --retry 3 --max-time 30 "${DIR_URL}/checksums.txt" -o /tmp/lucky_dl/checksums.txt
+          curl -fsSL --retry 3 --max-time 120 "${DIR_URL}/${X86_ARCHIVE}" -o "/tmp/lucky_dl/${X86_ARCHIVE}"
+          curl -fsSL --retry 3 --max-time 120 "${DIR_URL}/${ARM_ARCHIVE}" -o "/tmp/lucky_dl/${ARM_ARCHIVE}"
+
+          # 使用官方 checksums.txt 校验压缩包完整性
+          (
+            cd /tmp/lucky_dl
+            grep -E "  (${X86_ARCHIVE}|${ARM_ARCHIVE})$" checksums.txt > verify.sha256
+            if [ "$(wc -l < verify.sha256)" -ne 2 ]; then
+              echo "checksums.txt 中缺少目标架构校验记录"
+              cat checksums.txt
+              exit 1
+            fi
+            sha256sum -c verify.sha256
+          )
+
+          tar -xzf "/tmp/lucky_dl/${X86_ARCHIVE}" -C /tmp/lucky_bin/x86 lucky
+          tar -xzf "/tmp/lucky_dl/${ARM_ARCHIVE}" -C /tmp/lucky_bin/arm lucky
+          chmod +x /tmp/lucky_bin/x86/lucky /tmp/lucky_bin/arm/lucky
+
+          # 拉取官方版本更新说明（失败不阻断构建）
+          curl -fsSL --max-time 20 "${RELEASE_BASE_URL}/v${VERSION}/readme.md" -o /tmp/lucky_dl/readme.md || true
+
+      - name: Prepare changelog
+        if: steps.check.outputs.need_build == 'true'
+        id: notes
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          if [ -s /tmp/lucky_dl/readme.md ]; then
+            # 截取更新说明主体，剔除底部源地址段
+            python3 - "$VERSION" <<'PY' > /tmp/lucky_dl/changelog_html.txt
+          import sys
+
+          ver = sys.argv[1]
+          raw = open("/tmp/lucky_dl/readme.md", encoding="utf-8", errors="ignore").read().replace("\r\n", "\n")
+          lines = []
+          for line in raw.split("\n"):
+              s = line.strip()
+              if not s:
+                  if lines:
+                      break
+                  continue
+              if s.startswith("群晖软件源") or s.startswith(f"v{ver} 下载"):
+                  break
+              lines.append(s)
+          print("<br>".join(lines) if lines else f"更新 Lucky 到 v{ver}")
+          PY
+          else
+            echo "更新 Lucky 到 v${VERSION}" > /tmp/lucky_dl/readme.md
+            echo "更新 Lucky 到 v${VERSION}" > /tmp/lucky_dl/changelog_html.txt
+          fi
+
+      - name: Pack FPK packages (x86 & arm)
+        if: steps.check.outputs.need_build == 'true'
+        id: pack
+        env:
+          DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
+          DEVELOPER_CRT: ${{ secrets.DEVELOPER_CRT }}
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          trap 'rm -f /tmp/developer.key /tmp/developer.crt' EXIT
+
+          chmod +x "${FNPACK_BIN}"
+          sudo cp "${FNPACK_BIN}" /usr/local/bin/fnpack
+
+          # 配置了 Base64 编码的开发者证书 Secret 时自动签名，否则回退无签名打包
+          FNPACK_ARGS=("--nosign")
+          if [ -n "$DEVELOPER_KEY" ] && [ -n "$DEVELOPER_CRT" ]; then
+            printf '%s' "$DEVELOPER_KEY" | tr -d '\r\n ' | base64 -d > /tmp/developer.key
+            printf '%s' "$DEVELOPER_CRT" | tr -d '\r\n ' | base64 -d > /tmp/developer.crt
+            chmod 600 /tmp/developer.key
+            FNPACK_ARGS=("--key" "/tmp/developer.key" "--cert" "/tmp/developer.crt")
+            echo "已启用开发者证书签名打包"
+          else
+            echo "未配置 DEVELOPER_KEY/DEVELOPER_CRT，使用 --nosign 打包"
+          fi
+
+          rm -rf /tmp/fnpack_x86 /tmp/fnpack_arm
+          cp -r "${APP_DIR}" /tmp/fnpack_x86
+          cp -r "${APP_DIR}" /tmp/fnpack_arm
+
+          # 打包 x86
+          mkdir -p /tmp/fnpack_x86/app/bin
+          cp /tmp/lucky_bin/x86/lucky /tmp/fnpack_x86/app/bin/lucky
+          sed -i "s/^platform[[:space:]]*=.*/platform              = x86/" /tmp/fnpack_x86/manifest
+          sed -i "s/^version[[:space:]]*=.*/version               = ${VERSION}/" /tmp/fnpack_x86/manifest
+          sed -i "s|^changelog[[:space:]]*=.*|changelog             = 更新 Lucky 到 v${VERSION}|" /tmp/fnpack_x86/manifest
+          (cd /tmp/fnpack_x86 && fnpack build "${FNPACK_ARGS[@]}")
+          mv /tmp/fnpack_x86/*.fpk ./Lucky.yuexps-x86.fpk
+
+          # 打包 arm
+          mkdir -p /tmp/fnpack_arm/app/bin
+          cp /tmp/lucky_bin/arm/lucky /tmp/fnpack_arm/app/bin/lucky
+          sed -i "s/^platform[[:space:]]*=.*/platform              = arm/" /tmp/fnpack_arm/manifest
+          sed -i "s/^version[[:space:]]*=.*/version               = ${VERSION}/" /tmp/fnpack_arm/manifest
+          sed -i "s|^changelog[[:space:]]*=.*|changelog             = 更新 Lucky 到 v${VERSION}|" /tmp/fnpack_arm/manifest
+          (cd /tmp/fnpack_arm && fnpack build "${FNPACK_ARGS[@]}")
+          mv /tmp/fnpack_arm/*.fpk ./Lucky.yuexps-arm.fpk
+
+          # 更新仓库内 manifest 版本号
+          sed -i "s/^version[[:space:]]*=.*/version               = ${VERSION}/" "${APP_DIR}/manifest"
+          sed -i "s|^changelog[[:space:]]*=.*|changelog             = 更新 Lucky 到 v${VERSION}|" "${APP_DIR}/manifest"
+
+          rm -rf /tmp/fnpack_x86 /tmp/fnpack_arm /tmp/lucky_bin
+
+          echo "x86_fpk=Lucky.yuexps-x86.fpk" >> "$GITHUB_OUTPUT"
+          echo "arm_fpk=Lucky.yuexps-arm.fpk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload FPK artifacts
+        if: steps.check.outputs.need_build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lucky-${{ steps.check.outputs.version }}
+          path: |
+            ${{ steps.pack.outputs.x86_fpk }}
+            ${{ steps.pack.outputs.arm_fpk }}
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: steps.check.outputs.need_build == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: lucky-v${{ steps.check.outputs.version }}
+          name: Lucky for fnOS v${{ steps.check.outputs.version }}
+          body_path: /tmp/lucky_dl/readme.md
+          files: |
+            ${{ steps.pack.outputs.x86_fpk }}
+            ${{ steps.pack.outputs.arm_fpk }}
+          draft: false
+          prerelease: false
+
+      - name: Update fnpack.json
+        if: steps.check.outputs.need_build == 'true'
+        run: |
+          VERSION="${{ steps.check.outputs.version }}"
+          TAG="lucky-v${VERSION}"
+          CHANGELOG=$(cat /tmp/lucky_dl/changelog_html.txt)
+
+          X86_SIZE=$(stat -c %s "${{ steps.pack.outputs.x86_fpk }}")
+          X86_SHA256=$(sha256sum "${{ steps.pack.outputs.x86_fpk }}" | awk '{print $1}')
+          X86_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${{ steps.pack.outputs.x86_fpk }}"
+
+          ARM_SIZE=$(stat -c %s "${{ steps.pack.outputs.arm_fpk }}")
+          ARM_SHA256=$(sha256sum "${{ steps.pack.outputs.arm_fpk }}" | awk '{print $1}')
+          ARM_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${{ steps.pack.outputs.arm_fpk }}"
+
+          jq --arg ver "$VERSION" \
+             --arg changelog "$CHANGELOG" \
+             --arg x86_url "$X86_URL" \
+             --arg x86_sha "$X86_SHA256" \
+             --argjson x86_size "$X86_SIZE" \
+             --arg arm_url "$ARM_URL" \
+             --arg arm_sha "$ARM_SHA256" \
+             --argjson arm_size "$ARM_SIZE" \
+             '
+             .apps["Lucky.yuexps"].platform = ["x86", "arm"]
+             | .apps["Lucky.yuexps"].releases[$ver] = {
+                 "changelog": $changelog,
+                 "packages": {
+                   "x86": {
+                     "download_url": $x86_url,
+                     "sha256": $x86_sha,
+                     "size": $x86_size
+                   },
+                   "arm": {
+                     "download_url": $arm_url,
+                     "sha256": $arm_sha,
+                     "size": $arm_size
+                   }
+                 }
+               }
+             ' fnpack.json > fnpack.json.tmp && mv fnpack.json.tmp fnpack.json
+
+      - name: Commit and push changes
+        if: steps.check.outputs.need_build == 'true'
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add "${APP_DIR}/manifest" fnpack.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(lucky): bump to ${{ steps.check.outputs.version }} [skip ci]"
+            BRANCH=$(git rev-parse --abbrev-ref HEAD)
+            git pull --rebase origin "$BRANCH"
+            git push origin "$BRANCH"
+          fi

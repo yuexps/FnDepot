@@ -1,0 +1,77 @@
+#!/bin/bash
+
+### This script is called before the user installs the application.
+
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+
+# 日志记录函数
+log() {
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" >> "${LOG_FILE}"
+}
+
+log "开始执行安装前初始化脚本 (install_init)..."
+
+# 检查依赖是否已安装
+check_package_installed() {
+    local package=$1
+    if dpkg -l | grep -q "^ii.*$package"; then
+        return 0  # 已安装
+    else
+        return 1  # 未安装
+    fi
+}
+
+# 检查所有依赖
+if command -v apt-get >/dev/null 2>&1; then
+    log "正在检查 Chrome/Playwright 系统依赖..."
+    
+    local dependencies=(
+        "libnss3"
+        "libnspr4"
+        "libatk1.0-0"
+        "libatk-bridge2.0-0"
+        "libgbm1"
+        "libasound2"
+        "libpango-1.0-0"
+        "libxcomposite1"
+        "libxdamage1"
+        "libxfixes3"
+        "libxrandr2"
+        "libxkbcommon0"
+        "libdrm2"
+        "libx11-6"
+        "libxcb1"
+        "libxshmfence1"
+        "libglib2.0-0"
+        "libcairo2"
+        "libfontconfig1"
+        "libcups2"
+        "libxext6"
+    )
+    
+    local missing_packages=()
+    local installed_packages=()
+    
+    for package in "${dependencies[@]}"; do
+        if check_package_installed "$package"; then
+            installed_packages+=("$package")
+        else
+            missing_packages+=("$package")
+        fi
+    done
+    
+    log "已安装依赖 (${#installed_packages[@]}/20): ${installed_packages[*]}"
+    
+    if [ ${#missing_packages[@]} -gt 0 ]; then
+        log "检测到缺失的依赖 (${#missing_packages[@]}/20): ${missing_packages[*]}"
+        log "这些依赖将在安装后自动安装。"
+    else
+        log "所有依赖已安装，无需下载。"
+    fi
+else
+    log "未找到 apt-get 命令，跳过依赖检查。"
+fi
+
+log "安装前初始化脚本执行完毕。"
+
+exit 0

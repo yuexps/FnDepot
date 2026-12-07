@@ -1,0 +1,28 @@
+{
+    "docker-project":
+    {
+        "projects":
+        [
+            {
+                "name": "firefox-docker",
+                "path": "docker"
+            }
+        ]
+    },
+    "data-share":
+    {
+        "shares":
+        [
+            {
+                "name": "Firefox-Docker",
+                "permission":
+                {
+                    "rw":
+                    [
+                        "docker-firefox-docker"
+                    ]
+                }
+            }
+        ]
+    }
+}

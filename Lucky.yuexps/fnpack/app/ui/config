@@ -1,0 +1,18 @@
+{
+    ".url": {
+        "Lucky.yuexps.Application": {
+            "title": "Lucky",
+            "icon": "images/icon_{0}.png",
+            "type": "url",
+            "protocol": "http",
+            "port": "${port}",
+            "url": "${safety}",
+            "allUsers": false,
+            "control": {
+                "accessPerm": "editable",
+                "portPerm": "editable",
+                "pathPerm": "editable"
+            }
+        }
+    }
+}

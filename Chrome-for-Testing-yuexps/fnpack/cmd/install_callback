@@ -1,0 +1,94 @@
+#!/bin/bash
+
+### This script is called after the user installs the application.
+
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+
+# 日志记录函数
+log() {
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" >> "${LOG_FILE}"
+}
+
+# 检查依赖是否已安装
+check_package_installed() {
+    local package=$1
+    if dpkg -l | grep -q "^ii.*$package"; then
+        return 0  # 已安装
+    else
+        return 1  # 未安装
+    fi
+}
+
+# 获取缺失的依赖列表
+get_missing_packages() {
+    local dependencies=(
+        "libgbm1"
+        "libx11-6"
+        "libxcomposite1"
+        "libxcursor1"
+        "libxdamage1"
+        "libxi6"
+        "libxtst6"
+        "libnss3"
+        "libatk-bridge2.0-0"
+        "fonts-liberation"
+        "libpango-1.0-0"
+        "libxkbcommon0"
+        "libasound2"
+        "libcups2"
+        "git"
+    )
+    
+    local missing_packages=()
+    
+    for package in "${dependencies[@]}"; do
+        if ! check_package_installed "$package"; then
+            missing_packages+=("$package")
+        fi
+    done
+    
+    echo "${missing_packages[@]}"
+}
+
+log "开始执行安装后回调脚本 (install_callback)..."
+
+# 1. 检查并安装缺失的 Chrome 所需的系统依赖
+if command -v apt-get >/dev/null 2>&1; then
+    log "正在检查 Chrome/Playwright 系统依赖..."
+    
+    local missing=$(get_missing_packages)
+    
+    if [ -z "$missing" ]; then
+        log "所有依赖已安装，无需更新。"
+    else
+        log "检测到缺失的依赖包: $missing"
+        log "正在为 Chrome/Playwright 安装缺失的系统依赖..."
+        
+        sudo apt-get update >> "${LOG_FILE}" 2>&1
+        
+        # 按需安装缺失的依赖
+        sudo apt-get install -y $missing >> "${LOG_FILE}" 2>&1
+        
+        if [ $? -eq 0 ]; then
+            log "缺失依赖包安装成功。"
+        else
+            log "错误：部分依赖包安装失败，请检查网络或软件源。"
+        fi
+    fi
+else
+    log "未找到 apt-get 命令，跳过依赖安装。"
+fi
+
+# 2. 为 Chrome 程序及其资源设置全局执行权限
+log "正在设置 Chrome 目录的全局可执行权限 (755)..."
+if [ -d "${TRIM_APPDEST}" ]; then
+    # 使用 -R 755 确保所有用户都能读取资源并执行二进制文件
+    chmod -R 755 "${TRIM_APPDEST}"
+    log "权限设置成功，所有系统用户现在均可使用该浏览器。"
+else
+    log "错误：未能在 ${TRIM_APPDEST} 找到 Chrome 相关文件。"
+fi
+
+log "安装回调脚本执行完毕。"
+
+exit 0

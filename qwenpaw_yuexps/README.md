@@ -24,6 +24,8 @@
 >
 > **全域触达** — 钉钉、飞书、微信、Discord、Telegram 等频道，一个 QwenPaw 按需连接。
 >
+> **记忆进化与主动交互** — 智能体从交互中学习、反思经验、主动服务，越用越聪明。
+>
 > <details>
 > <summary><b>你可以用 QwenPaw 做什么</b></summary>
 >
@@ -38,10 +40,25 @@
 >
 > </details>
 
-## Resources
-QwenPaw 项目地址：https://github.com/agentscope-ai/QwenPaw
+---
 
-FNOS 文档地址：https://developer.fnnas.com/docs/guide
+## AGENTS.md 建议添加
+```
+## 依赖安装规范
+- Python 仅使用虚拟环境，如`/var/apps/qwenpaw_yuexps/var/venv/bin/python3 与 pip`，QwenPaw本体已在此虚拟环境内。
+- Node.js 严禁 -g/--global，只允许项目本地安装，所有命令严格遵循环境隔离。
+
+---
+
+## Dependency Installation Specifications
+- Python: Use only virtual environments, e.g. `/var/apps/qwenpaw_yuexps/var/venv/bin/python3` and pip. QwenPaw runs inside this venv.
+- Node.js: No `-g`/`--global` installs. Only local project dependencies, all commands with strict environment isolation.
+```
+
+## Resources
+QwenPaw: https://github.com/agentscope-ai/QwenPaw
+
+FNOS: https://developer.fnnas.com/docs/guide
 
 ## License
 本项沿用 Apache License 2.0 协议。

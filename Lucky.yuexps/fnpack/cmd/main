@@ -1,0 +1,195 @@
+#!/bin/bash
+
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+PID_FILE="${TRIM_PKGVAR}/app.pid"
+DEBUG_LOG_FILE="${TRIM_PKGVAR}/debug.log"
+BOOT_MARKER_FILE="${TRIM_PKGVAR}/last_boot_id"
+FIRST_START_DELAY_SECONDS=10
+
+
+# 启动程序的命令 
+CMD="${TRIM_APPDEST}/bin/lucky -cd ${TRIM_PKGVAR}/data"
+
+log_msg() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> ${LOG_FILE}
+}
+
+debug_log() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> ${DEBUG_LOG_FILE}
+}
+
+is_first_start_after_boot() {
+    local current_boot_id=""
+    local last_boot_id=""
+
+    if [ ! -r "/proc/sys/kernel/random/boot_id" ]; then
+        debug_log "无法获取 boot_id，跳过开机首次启动延迟"
+        return 1
+    fi
+
+    current_boot_id=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null | tr -d '[:space:]')
+    if [ -z "${current_boot_id}" ]; then
+        debug_log "boot_id 为空，跳过开机首次启动延迟"
+        return 1
+    fi
+
+    if [ -r "${BOOT_MARKER_FILE}" ]; then
+        last_boot_id=$(head -n 1 "${BOOT_MARKER_FILE}" | tr -d '[:space:]')
+    fi
+
+    debug_log "current_boot_id=${current_boot_id}, last_boot_id=${last_boot_id}"
+
+    if [ "${current_boot_id}" != "${last_boot_id}" ]; then
+        printf "%s\n" "${current_boot_id}" > "${BOOT_MARKER_FILE}"
+        debug_log "检测到当前开机后的首次启动"
+        return 0
+    fi
+
+    debug_log "不是当前开机后的首次启动"
+    return 1
+}
+
+start_process() {
+    if status; then
+        debug_log "由于进程已在运行，跳过启动"
+        return 0
+    fi
+
+    if is_first_start_after_boot; then
+        debug_log "开机后首次启动，等待 ${FIRST_START_DELAY_SECONDS} 秒"
+        sleep "${FIRST_START_DELAY_SECONDS}"
+    fi
+
+    log_msg "正在启动进程 ..."
+    debug_log "启动命令: ${CMD}"
+    # 运行进程
+    bash -c "${CMD}" >> ${LOG_FILE} 2>&1 &
+    # 将 PID 写入 PID 文件
+    printf "%s" "$!" > ${PID_FILE}
+    debug_log "进程已启动，PID=$!"
+    return 0
+}
+
+stop_process() {
+    log_msg "正在停止进程 ..."
+
+    local pid=""
+    
+    # 首先尝试从 PID_FILE 获取 PID
+    if [ -r "${PID_FILE}" ]; then
+        pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')
+        log_msg "从 PID_FILE 获取到 PID=${pid}"
+        
+        # 检查进程是否存在并匹配我们的命令
+        if check_process "${pid}" && verify_process "${pid}"; then
+            log_msg "已验证进程匹配 CMD"
+        else
+            # 进程不存在或不匹配，删除 PID 文件
+            rm -f "${PID_FILE}"
+            log_msg "无法通过 PID_FILE 找到进程或进程不匹配，尝试使用 ps aux..."
+            pid=""
+        fi
+    fi
+    
+    # 如果 PID_FILE 方法失败，尝试搜索进程列表
+    if [ -z "${pid}" ]; then
+        pid=$(ps aux | grep -v grep | grep "${CMD}" | awk '{print $2}')
+        
+        if [ -z "${pid}" ]; then
+            log_msg "未找到进程"
+            rm -f "${PID_FILE}"
+            return 0
+        fi
+        log_msg "从 ps aux 找到进程 PID: ${pid}"
+    fi
+
+    log_msg "向 PID:${pid} 发送 TERM 信号..."
+    kill -TERM ${pid} >> ${LOG_FILE} 2>&1
+
+    local count=0
+    while check_process "${pid}" && [ $count -lt 10 ]; do
+        sleep 1
+        count=$((count + 1))
+        log_msg "正在等待进程终止... (${count}s/10s)"
+    done
+
+    if check_process "${pid}"; then
+        log_msg "向 PID:${pid} 发送 KILL 信号..."
+        kill -KILL "${pid}" >> ${LOG_FILE} 2>&1
+        sleep 1
+    else
+        log_msg "进程已终止..."
+    fi
+    
+    # 清理 PID 文件
+    rm -f "${PID_FILE}"
+    return 0
+}
+
+check_process() {
+    local pid=$1
+    if [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null; then
+        return 0  # 进程存在
+    else
+        return 1  # 进程不存在
+    fi
+}
+
+verify_process() {
+    local pid=$1
+    # 验证进程是否匹配我们的 CMD
+    if ps aux | grep -v grep | grep "${CMD}" | awk '{print $2}' | grep -q "^${pid}$"; then
+        return 0  # 进程匹配
+    else
+        return 1  # 进程不匹配
+    fi
+}
+
+status() {
+    # 首先检查 PID_FILE
+    if [ -f "${PID_FILE}" ]; then
+        local pid=$(head -n 1 "${PID_FILE}" | tr -d '[:space:]')
+        # 检查进程是否存在并匹配我们的命令
+        if check_process "${pid}" && verify_process "${pid}"; then
+            return 0
+        else
+            # 进程未运行或不匹配 - 清理 PID 文件
+            rm -f "${PID_FILE}"
+            log_msg "PID_FILE 无效，已清理"
+        fi    
+    fi
+
+    # 备选方案：通过在 ps aux 中搜索检查进程是否正在运行
+    # 如果找到进程，则修复 PID_FILE
+    local pid=$(ps aux | grep -v grep | grep "${CMD}" | awk '{print $2}' | head -n 1)
+    if [ -n "${pid}" ]; then
+        # 找到进程，修复 PID_FILE
+        printf "%s" "${pid}" > ${PID_FILE}
+        log_msg "找到进程 PID=${pid}，已修复 PID_FILE"
+        return 0
+    fi
+    
+    return 1
+}
+
+case $1 in
+start)
+    # 运行启动命令。成功返回 0，失败返回 1
+    start_process
+    ;;
+stop)
+    # 运行停止命令。成功返回 0，失败返回 1
+    stop_process
+    ;;
+status)
+    # 检查应用状态。正在运行返回 0，未运行返回 3
+    if status; then 
+        exit 0
+    else 
+        exit 3
+    fi
+    ;;
+*)
+    exit 1
+    ;;
+esac

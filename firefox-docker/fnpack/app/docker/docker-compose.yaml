@@ -1,0 +1,34 @@
+services:
+  firefox:
+    image: jlesage/firefox
+    container_name: firefox
+    restart: always
+    ports:
+      - "${Firefox_Docker_Port}:${Firefox_Docker_Port}"
+    volumes:
+      - "/var/apps/firefox-docker/shares/Firefox-Docker/firefox:/config:rw"
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - seccomp=unconfined
+    environment:
+      TZ: Asia/Shanghai
+      LANG: zh_CN.UTF-8
+      PACKAGES_MIRROR: https://mirrors.aliyun.com/alpine
+      FF_PREF_NO_UPDATE: app.update.enabled=false
+      WEB_LISTENING_PORT: ${Firefox_Docker_Port}
+      WEB_TERMINAL: ${Firefox_Web_Terminal}
+      ENABLE_CJK_FONT: 1
+      KEEP_APP_RUNNING: 1
+      VNC_LISTENING_PORT: -1
+      USER_ID: 1000
+      GROUP_ID: 1000
+      WEB_AUTHENTICATION: ${Firefox_Web_Authentication}
+      WEB_AUTHENTICATION_USERNAME: ${Firefox_Web_Authentication_Username}
+      WEB_AUTHENTICATION_PASSWORD: ${Firefox_Web_Authentication_Password}
+      SECURE_CONNECTION: ${Firefox_Secure_Connection}
+      DISPLAY_WIDTH: ${Firefox_Display_Width}
+      DISPLAY_HEIGHT: ${Firefox_Display_Height}
+      WEB_AUDIO: ${Firefox_Web_Audio}
+      WEB_FILE_MANAGER: ${Firefox_Web_File_Manager}
+      DARK_MODE: ${Firefox_Dark_Mode}

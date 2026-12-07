@@ -1,0 +1,18 @@
+{
+    "data-share":
+    {
+        "shares":
+        [
+            {
+                "name": "qwenpaw_yuexps",
+                "permission":
+                {
+                    "rw":
+                    [
+                        "qwenpaw_yuexps"
+                    ]
+                }
+            }
+        ]
+    }
+}
