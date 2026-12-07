@@ -706,6 +706,21 @@
               "size": 10985783
             }
           }
+        },
+        "1.1.7": {
+          "changelog": "fix(dockerclient): 修复自动回滚污染镜像引用缺陷并完善失败与回滚历史记录 (Fixes #9)；fix(api): 补回 POST /settings/mirrors/probe 路由与 apiMirrorProbe；feat(frontend): 主题三态 + 多渠道通知 UI + 镜像源先测后加 + digest 反查开关；feat(notification): 多渠道推送列表 + 企业微信自建应用；feat(dockerclient): 版本号解析修复 + digest 反查 + 镜像源探测 + 扫描并发",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.7/docker.updater-x86.fpk",
+              "sha256": "bbe3782b6b7f4132cb61a57dcc407e97e7fab05348b1287708b5056c9ca26d60",
+              "size": 12169292
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.7/docker.updater-arm.fpk",
+              "sha256": "a568d8017717a7fbb13b817e7d25d6fc17dc11ea821b7ffbb3feea95e2851eca",
+              "size": 11025591
+            }
+          }
         }
       }
     },
