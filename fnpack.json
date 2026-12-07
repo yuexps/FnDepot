@@ -516,16 +516,17 @@
       "is_docker": false,
       "releases": {
         "1.4.3": {
+          "changelog": "chore(build): 升级 fnpack 至 1.3.4，支持 Base64 证书签名并同步 release changelog；feat(filetree): 重命名移动端弹窗与文件树局部刷新",
           "packages": {
             "x86": {
               "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.3/m.text.editor-1.4.3-x86.fpk",
-              "sha256": "8d29d22e052670ca33a9b8f9369d0253774fe4559a569f39205704e3cd4017c8",
-              "size": 7159047
+              "sha256": "de7077c651175cbfb5c4dde52f6f775a2f1bebe55398fb157ad18a6a10db55b7",
+              "size": 7161481
             },
             "arm": {
               "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.3/m.text.editor-1.4.3-arm.fpk",
-              "sha256": "e0e63319da9ca33905e1ac38240ddebe242a044b37cf3fe650322aa32e6f1077",
-              "size": 6858730
+              "sha256": "e57fb7b4c9257a9782fe24241f856598a2bade7321c723be25745aa2f8614b6b",
+              "size": 6861413
             }
           }
         }
