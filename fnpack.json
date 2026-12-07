@@ -395,7 +395,18 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
-      "releases": {}
+      "releases": {
+        "10.22.2": {
+          "changelog": "更新 MCSManager 到 v10.22.2",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/mcsmanager-v10.22.2/mcsmanager.fpk",
+              "sha256": "b49a2f70daf20c45f01b88f7a0c5f1a232c39b58782b2e5bbf5d919cae04e6ba",
+              "size": 38431325
+            }
+          }
+        }
+      }
     },
     "qwenpaw_yuexps": {
       "display_name": "QwenPaw",
