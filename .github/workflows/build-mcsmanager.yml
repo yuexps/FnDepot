@@ -12,7 +12,7 @@ on:
         type: boolean
 
 concurrency:
-  group: fndepot-release
+  group: build-mcsmanager
   cancel-in-progress: false
 
 permissions:
@@ -90,8 +90,7 @@ jobs:
           sed -i "s/^version[[:space:]]*=.*/version               = ${VERSION}/" /tmp/mcs_pack/manifest
           sed -i "s|^changelog[[:space:]]*=.*|changelog             = 更新 MCSManager 到 v${VERSION}|" /tmp/mcs_pack/manifest
 
-          chmod +x "${FNPACK_BIN}"
-          sudo cp "${FNPACK_BIN}" /usr/local/bin/fnpack
+          sudo install -m 0755 "${FNPACK_BIN}" /usr/local/bin/fnpack
 
           FNPACK_ARGS=("--nosign")
           if [ -n "$DEVELOPER_KEY" ] && [ -n "$DEVELOPER_CRT" ]; then
@@ -171,6 +170,11 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "chore(mcsmanager): bump to ${{ steps.check.outputs.version }} [skip ci]"
             BRANCH=$(git rev-parse --abbrev-ref HEAD)
-            git pull --rebase origin "$BRANCH"
-            git push origin "$BRANCH"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin "$BRANCH" && git push origin "$BRANCH"; then
+                break
+              fi
+              [ "$i" -eq 5 ] && exit 1
+              sleep 3
+            done
           fi
