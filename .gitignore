@@ -14,6 +14,7 @@ reader/fnpack/app/*.jar
 **/fnpack/*.fpk
 fnpack.exe
 *.tmp
+temp/
 developer.key
 developer.crt
 developer.csr

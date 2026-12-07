@@ -12,7 +12,7 @@ on:
         type: boolean
 
 concurrency:
-  group: build-mcsmanager
+  group: fndepot-release
   cancel-in-progress: false
 
 permissions:

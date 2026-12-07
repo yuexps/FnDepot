@@ -12,7 +12,7 @@ on:
         type: boolean
 
 concurrency:
-  group: build-qwenpaw
+  group: fndepot-release
   cancel-in-progress: false
 
 env:
@@ -77,9 +77,10 @@ jobs:
 
       - name: Download official QwenPaw
         run: |
-          mkdir -p /tmp/qwenpaw_src
-          curl -fsSL "https://github.com/agentscope-ai/QwenPaw/archive/refs/tags/v${{ needs.check.outputs.version }}.zip" -o /tmp/qwenpaw_src/QwenPaw.zip
-          unzip -q /tmp/qwenpaw_src/QwenPaw.zip -d /tmp/qwenpaw_src
+          rm -rf temp
+          mkdir -p temp
+          curl -fsSL "https://github.com/agentscope-ai/QwenPaw/archive/refs/tags/v${{ needs.check.outputs.version }}.zip" -o temp/QwenPaw.zip
+          unzip -q temp/QwenPaw.zip -d temp
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -87,20 +88,20 @@ jobs:
           # 对齐上游 .nvmrc
           node-version: '22.23.4'
           cache: 'npm'
-          cache-dependency-path: /tmp/qwenpaw_src/QwenPaw-*/console/package-lock.json
+          cache-dependency-path: temp/QwenPaw-*/console/package-lock.json
 
       - name: Build frontend console
         env:
           # 前端构建期 basename，须与网关前缀一致
           VITE_CONSOLE_BASENAME: /app/qwenpaw_yuexps
         run: |
-          cd /tmp/qwenpaw_src/QwenPaw-*/console
+          cd temp/QwenPaw-*/console
           npm ci --include=dev
           npm run build
 
       - name: Prepare app/server for packaging
         run: |
-          SRC_DIR=$(echo /tmp/qwenpaw_src/QwenPaw-*)
+          SRC_DIR=$(echo temp/QwenPaw-*)
 
           rm -rf "${SRC_DIR}/src/qwenpaw/console"
           mkdir -p "${SRC_DIR}/src/qwenpaw/console"
@@ -154,7 +155,7 @@ jobs:
           mv "$FPK_PATH" "./${FPK_FILE}"
 
           # 清理临时上游源码，不提交到 FnDepot Git 仓库
-          rm -rf "${APP_DIR}/app/server" /tmp/qwenpaw_src
+          rm -rf "${APP_DIR}/app/server" temp
 
           echo "fpk_file=${FPK_FILE}" >> "$GITHUB_OUTPUT"
           echo "FPK package built: ${FPK_FILE}"

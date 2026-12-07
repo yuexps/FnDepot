@@ -17,7 +17,7 @@ on:
         type: boolean
 
 concurrency:
-  group: build-lucky
+  group: fndepot-release
   cancel-in-progress: false
 
 permissions:
@@ -90,10 +90,10 @@ jobs:
           curl -fsSL --retry 3 --max-time 120 "${DIR_URL}/${X86_ARCHIVE}" -o "/tmp/lucky_dl/${X86_ARCHIVE}"
           curl -fsSL --retry 3 --max-time 120 "${DIR_URL}/${ARM_ARCHIVE}" -o "/tmp/lucky_dl/${ARM_ARCHIVE}"
 
-          # 使用官方 checksums.txt 校验压缩包完整性
+          # 使用官方 checksums.txt 校验压缩包完整性（先去除可能存在的 CRLF）
           (
             cd /tmp/lucky_dl
-            grep -E "  (${X86_ARCHIVE}|${ARM_ARCHIVE})$" checksums.txt > verify.sha256
+            tr -d '\r' < checksums.txt | grep -E "  (${X86_ARCHIVE}|${ARM_ARCHIVE})$" > verify.sha256 || true
             if [ "$(wc -l < verify.sha256)" -ne 2 ]; then
               echo "checksums.txt 中缺少目标架构校验记录"
               cat checksums.txt
