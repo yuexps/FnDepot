@@ -721,6 +721,21 @@
               "size": 11025591
             }
           }
+        },
+        "1.1.8": {
+          "changelog": "feat(v1.1.8): 历史并入任务页，锁定 GOAMD64=v1 与 CGO_ENABLED=0 兼容老 CPU，并修复通知链路缺陷 (Fixes #10)",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.8/docker.updater-x86.fpk",
+              "sha256": "9ab960a55efe0fd1633ed3ce9b5acf2b55cda6389bdb79332074826a3598414f",
+              "size": 12080567
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.8/docker.updater-arm.fpk",
+              "sha256": "61fe83dd4e309ce0130de8671d6c243ee1a5afddf64bf97509ce8acb00f87bcd",
+              "size": 10992514
+            }
+          }
         }
       }
     },
