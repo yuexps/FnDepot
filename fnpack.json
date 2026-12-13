@@ -783,6 +783,21 @@
               "size": 8984019
             }
           }
+        },
+        "0.4.9": {
+          "changelog": "feat(proxy): 重构访问方式与反代安全策略，优化启停脚本并适配 DSH v0.3.0-rc.1",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.9/deepseek.harness-x86.fpk",
+              "sha256": "88dfecaec8b71a644b081c059dbc94200d303ab1032b1cea9df9ee48ff388bcb",
+              "size": 9867347
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.9/deepseek.harness-arm.fpk",
+              "sha256": "0e1b5db4f877aa3bab28219bce0e384389ad4ca09ca79d270375e3aa56953ce5",
+              "size": 8991718
+            }
+          }
         }
       }
     }
