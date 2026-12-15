@@ -453,6 +453,16 @@
               "size": 55958583
             }
           }
+        },
+        "26.12.15": {
+          "changelog": "更新 QwenPaw 到 v2.3.1 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/qwenpaw-v26.12.15/qwenpaw_yuexps.fpk",
+              "sha256": "be89285f9cf3eb9166d16f71e461c9fedca3ee863612b5b4d37d0f7fcdd84870",
+              "size": 56760701
+            }
+          }
         }
       }
     },
