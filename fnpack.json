@@ -808,6 +808,21 @@
               "size": 8991718
             }
           }
+        },
+        "0.4.10": {
+          "changelog": "chore(release): 发布版本 v0.4.10；fix(core): 适配 fnOS TrimACL 凭据文件继承，修复 DSH 登录 503 (Close #34)",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.10/deepseek.harness-x86.fpk",
+              "sha256": "abb9e1df70a75001a3035910d33cc866b93d3a3a16f5fb3bc4b10a73fc710ada",
+              "size": 9868631
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.10/deepseek.harness-arm.fpk",
+              "sha256": "df2da452dfcd5a190961911e094ede4611a9157e91820bbdf149f449c940106f",
+              "size": 8999892
+            }
+          }
         }
       }
     }
