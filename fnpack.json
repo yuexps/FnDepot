@@ -421,6 +421,16 @@
               "size": 38431325
             }
           }
+        },
+        "10.22.3": {
+          "changelog": "更新 MCSManager 到 v10.22.3",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/mcsmanager-v10.22.3/mcsmanager.fpk",
+              "sha256": "a9db7b4393f8b4108c7c0c8eae772df2623855601397db1417d2fa63a076860a",
+              "size": 38431710
+            }
+          }
         }
       }
     },
