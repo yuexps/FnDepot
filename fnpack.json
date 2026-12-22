@@ -498,12 +498,12 @@
       "install_type": "",
       "is_docker": false,
       "releases": {
-        "0.1.0": {
+        "0.1.1": {
           "packages": {
             "x86": {
               "download_url": "https://github.com/yuexps/FnDepot/releases/download/fpk/chrome-for-testing.fpk",
-              "sha256": "7844a829a6ad126db3085a1a99ae22d2e55b3c485c8ded8c54452b71d006c166",
-              "size": 132497910
+              "sha256": "77690f21d0e7c221ef1990992cada5c813fecc943e4697c0239b84213e36a169",
+              "size": 132499220
             }
           }
         }
