@@ -396,31 +396,34 @@
       "is_docker": false,
       "releases": {}
     },
-    "Chrome-for-Testing-yuexps": {
+    "chrome-for-testing": {
       "display_name": "Chrome for Testing",
-      "desc": "Chrome 变种，专门针对 Web 应用测试和自动化用例。支持 Playwright，配合QwenPaw使用。<br>PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH='/var/apps/Chrome-for-Testing-yuexps/target/chrome-headless-shell'",
+      "desc": "基于 Google Chrome for Testing 官方 chrome-headless-shell (linux64) 内核封装的飞牛临时远程浏览器,内核可执行文件 /var/apps/chrome-for-testing/target/bin/chrome-headless-shell 可直接供 Playwright 等自动化工具复用。",
       "platform": [
         "x86"
       ],
       "categories": [
         "编程开发"
       ],
-      "icon_url": "./Chrome-for-Testing-yuexps/ICON.PNG",
+      "icon_url": "./chrome-for-testing/ICON.PNG",
+      "preview_urls": [
+        "./chrome-for-testing/Preview/1.png"
+      ],
       "bug_report_url": "https://github.com/yuexps/FnDepot/issues",
       "maintainer": "Chrome for Developers",
-      "maintainer_url": "https://developer.chrome.com/docs/chromedriver/testing",
+      "maintainer_url": "https://developer.chrome.com/docs/automation-and-testing/chrome-for-testing?hl=zh-cn",
       "distributor": "yuexps",
       "distributor_url": "https://github.com/yuexps/FnDepot",
-      "run_as": "root",
+      "run_as": "package",
       "install_type": "",
       "is_docker": false,
       "releases": {
-        "145.0.7632.6": {
+        "0.1.0": {
           "packages": {
             "x86": {
-              "download_url": "https://github.com/yuexps/FnDepot/releases/download/fpk/Chrome-for-Testing-yuexps.fpk",
-              "sha256": "ead9d9466084c91f1521bce3e0ee2ecece8a67c5325532af53e5aaac4b64f885",
-              "size": 107733404
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/fpk/chrome-for-testing.fpk",
+              "sha256": "7844a829a6ad126db3085a1a99ae22d2e55b3c485c8ded8c54452b71d006c166",
+              "size": 132497910
             }
           }
         }
