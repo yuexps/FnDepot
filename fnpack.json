@@ -26,7 +26,18 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": true,
-      "releases": {}
+      "releases": {
+        "1.0.1": {
+          "changelog": "适配全架构 (x86/arm) 与 fnpack 1.3.4 规范",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/lunatv-v1.0.1/lunatv.fpk",
+              "sha256": "5368ae22b989fbe8b3e866b1bf19f0a7f2ce9f003664c2d7354154a7beb6a91b",
+              "size": 184187
+            }
+          }
+        }
+      }
     },
     "reader": {
       "display_name": "Reader",
@@ -79,7 +90,23 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
-      "releases": {},
+      "releases": {
+        "26.12.7": {
+          "changelog": "Updated core (v2.5.17) and routing data.",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/v2raya-v26.12.7/v2raya_x86.fpk",
+              "sha256": "7a4736c969efbf04c41937a0a682eea219bea22af12bd166b2ffd420cdd24425",
+              "size": 34511583
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/v2raya-v26.12.7/v2raya_arm.fpk",
+              "sha256": "2a5a4000299dfd538a2c84697c88be52f9578bb872888cb3ac5f9188a2ee3599",
+              "size": 32236844
+            }
+          }
+        }
+      },
       "readme_url": "./v2raya/README.md"
     },
     "read": {
@@ -179,7 +206,18 @@
       "run_as": "package",
       "install_type": "",
       "is_docker": true,
-      "releases": {}
+      "releases": {
+        "1.0.1": {
+          "changelog": "适配全架构 (x86/arm) 与 fnpack 1.3.4 规范",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/lunatv-enhanced-v1.0.1/lunatv-enhanced.fpk",
+              "sha256": "356aa396dfe6f76dca2f01a4d3fba1bce95973acf992a66595bb8f4baa84a041",
+              "size": 183634
+            }
+          }
+        }
+      }
     },
     "iventoy": {
       "display_name": "iVentoy",
@@ -373,7 +411,28 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
-      "releases": {}
+      "releases": {
+        "10.22.2": {
+          "changelog": "更新 MCSManager 到 v10.22.2",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/mcsmanager-v10.22.2/mcsmanager.fpk",
+              "sha256": "b49a2f70daf20c45f01b88f7a0c5f1a232c39b58782b2e5bbf5d919cae04e6ba",
+              "size": 38431325
+            }
+          }
+        },
+        "10.22.3": {
+          "changelog": "更新 MCSManager 到 v10.22.3",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/mcsmanager-v10.22.3/mcsmanager.fpk",
+              "sha256": "a9db7b4393f8b4108c7c0c8eae772df2623855601397db1417d2fa63a076860a",
+              "size": 38431710
+            }
+          }
+        }
+      }
     },
     "qwenpaw_yuexps": {
       "display_name": "QwenPaw",
@@ -394,7 +453,28 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
-      "releases": {}
+      "releases": {
+        "26.12.7": {
+          "changelog": "更新 QwenPaw 到 v2.3.0.post1 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/qwenpaw-v26.12.7/qwenpaw_yuexps.fpk",
+              "sha256": "e05d8e46ef1b2fd89d98b93246fd925867814773d3c2b807cf87e00d9740e88a",
+              "size": 55958583
+            }
+          }
+        },
+        "26.12.15": {
+          "changelog": "更新 QwenPaw 到 v2.3.1 版本",
+          "packages": {
+            "all": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/qwenpaw-v26.12.15/qwenpaw_yuexps.fpk",
+              "sha256": "be89285f9cf3eb9166d16f71e461c9fedca3ee863612b5b4d37d0f7fcdd84870",
+              "size": 56760701
+            }
+          }
+        }
+      }
     },
     "chrome-for-testing": {
       "display_name": "Chrome for Testing",
@@ -459,16 +539,17 @@
       "is_docker": false,
       "releases": {
         "1.4.3": {
+          "changelog": "chore(build): 升级 fnpack 至 1.3.4，支持 Base64 证书签名并同步 release changelog；feat(filetree): 重命名移动端弹窗与文件树局部刷新",
           "packages": {
             "x86": {
               "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.3/m.text.editor-1.4.3-x86.fpk",
-              "sha256": "8d29d22e052670ca33a9b8f9369d0253774fe4559a569f39205704e3cd4017c8",
-              "size": 7159047
+              "sha256": "de7077c651175cbfb5c4dde52f6f775a2f1bebe55398fb157ad18a6a10db55b7",
+              "size": 7161481
             },
             "arm": {
               "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.3/m.text.editor-1.4.3-arm.fpk",
-              "sha256": "e0e63319da9ca33905e1ac38240ddebe242a044b37cf3fe650322aa32e6f1077",
-              "size": 6858730
+              "sha256": "e57fb7b4c9257a9782fe24241f856598a2bade7321c723be25745aa2f8614b6b",
+              "size": 6861413
             }
           }
         }
@@ -564,9 +645,9 @@
         "1.0.1": {
           "packages": {
             "all": {
-              "download_url": "https://github.com/yuexps/FnDepot/releases/download/fpk/firefox-docker.fpk",
-              "sha256": "b36aea0246df71c075db67a92314a4382be7b8c1f2546a1bd0c8f6e53198565c",
-              "size": 181810
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/firefox-docker-v1.0.1/firefox-docker.fpk",
+              "sha256": "0569e5308bbf5f151df198ba393d158c4215fd874f3451097b8fef4a55c96aa5",
+              "size": 183897
             }
           }
         }
@@ -591,7 +672,23 @@
       "run_as": "root",
       "install_type": "",
       "is_docker": false,
-      "releases": {}
+      "releases": {
+        "3.8.1": {
+          "changelog": "2026-11-12 · v3.8.1<br>1. 计划任务增加 lucky启动后触发支持<br>2. 计划任务增加  frp实例 操作支持<br>3. 端口转发、STUN、FRP 和 Cloudflared 列表增加分组支持<br>4. FRP,Cloudfared 实例增加重启支持。<br>5. 安全组 本地用户增加 email 字段设置，优化Vaultwarden兼容<br>6. 修复ddns 域名记录自定义添加线路无效的问题<br>7. DDNS 域名记录设置增加可以快速添加 STUN 和计划任务 模块变量<br>8. 修复 其他已知问题和优化细节体验。",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/lucky-v3.8.1/Lucky.yuexps-x86.fpk",
+              "sha256": "b33745d3c2924d2a08147590292997ba4c6b9332ff3aac76ed1a729cd0ba60d9",
+              "size": 24957197
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/lucky-v3.8.1/Lucky.yuexps-arm.fpk",
+              "sha256": "377e9cd61ff5dea61ef737d5e70ee743977196e2fcb2f8d8285671a2b94bc83b",
+              "size": 20920390
+            }
+          }
+        }
+      }
     },
     "docker.updater": {
       "display_name": "Docker Updater",
@@ -632,6 +729,36 @@
               "size": 10985783
             }
           }
+        },
+        "1.1.7": {
+          "changelog": "fix(dockerclient): 修复自动回滚污染镜像引用缺陷并完善失败与回滚历史记录 (Fixes #9)；fix(api): 补回 POST /settings/mirrors/probe 路由与 apiMirrorProbe；feat(frontend): 主题三态 + 多渠道通知 UI + 镜像源先测后加 + digest 反查开关；feat(notification): 多渠道推送列表 + 企业微信自建应用；feat(dockerclient): 版本号解析修复 + digest 反查 + 镜像源探测 + 扫描并发",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.7/docker.updater-x86.fpk",
+              "sha256": "bbe3782b6b7f4132cb61a57dcc407e97e7fab05348b1287708b5056c9ca26d60",
+              "size": 12169292
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.7/docker.updater-arm.fpk",
+              "sha256": "a568d8017717a7fbb13b817e7d25d6fc17dc11ea821b7ffbb3feea95e2851eca",
+              "size": 11025591
+            }
+          }
+        },
+        "1.1.8": {
+          "changelog": "feat(v1.1.8): 历史并入任务页，锁定 GOAMD64=v1 与 CGO_ENABLED=0 兼容老 CPU，并修复通知链路缺陷 (Fixes #10)",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.8/docker.updater-x86.fpk",
+              "sha256": "9ab960a55efe0fd1633ed3ce9b5acf2b55cda6389bdb79332074826a3598414f",
+              "size": 12080567
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/docker.updater/releases/download/v1.1.8/docker.updater-arm.fpk",
+              "sha256": "61fe83dd4e309ce0130de8671d6c243ee1a5afddf64bf97509ce8acb00f87bcd",
+              "size": 10992514
+            }
+          }
         }
       }
     },
@@ -666,18 +793,47 @@
       "is_docker": false,
       "releases": {
         "0.4.8": {
+          "changelog": "chore(build): 升级 fnpack 至 1.3.4，支持 Base64 证书签名并规范 changelog 层级；build: 禁用 cgo 并钉死 GOAMD64=v1，修复无 AVX CPU 上的 SIGILL",
           "packages": {
             "x86": {
               "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.8/deepseek.harness-x86.fpk",
-              "sha256": "4f64a70605625c78afb1e835925981c598f8c9c9ba34339904dd489192b7ebcc",
-              "size": 9865600,
-              "changelog": "build: 禁用 cgo 并钉死 GOAMD64=v1，修复无 AVX CPU 上的 SIGILL"
+              "sha256": "9ca45e3e92184bb38b010eb9a1ba4eadb6f7da97342f734c86de6d74147a5d00",
+              "size": 9868577
             },
             "arm": {
               "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.8/deepseek.harness-arm.fpk",
-              "sha256": "6ac5090a83fc7e5ed8c65b1148b249716fb020dcb382a7ec798ccfaf1cf4670b",
-              "size": 8981049,
-              "changelog": "build: 禁用 cgo 并钉死 GOAMD64=v1，修复无 AVX CPU 上的 SIGILL"
+              "sha256": "3fef4a3e437d7946ed978f9604db46326d81364dbc9a05f3f70751bf0ff6e353",
+              "size": 8984019
+            }
+          }
+        },
+        "0.4.9": {
+          "changelog": "feat(proxy): 重构访问方式与反代安全策略，优化启停脚本并适配 DSH v0.3.0-rc.1",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.9/deepseek.harness-x86.fpk",
+              "sha256": "88dfecaec8b71a644b081c059dbc94200d303ab1032b1cea9df9ee48ff388bcb",
+              "size": 9867347
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.9/deepseek.harness-arm.fpk",
+              "sha256": "0e1b5db4f877aa3bab28219bce0e384389ad4ca09ca79d270375e3aa56953ce5",
+              "size": 8991718
+            }
+          }
+        },
+        "0.4.10": {
+          "changelog": "chore(release): 发布版本 v0.4.10；fix(core): 适配 fnOS TrimACL 凭据文件继承，修复 DSH 登录 503 (Close #34)",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.10/deepseek.harness-x86.fpk",
+              "sha256": "abb9e1df70a75001a3035910d33cc866b93d3a3a16f5fb3bc4b10a73fc710ada",
+              "size": 9868631
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.10/deepseek.harness-arm.fpk",
+              "sha256": "df2da452dfcd5a190961911e094ede4611a9157e91820bbdf149f449c940106f",
+              "size": 8999892
             }
           }
         }
