@@ -552,6 +552,21 @@
               "size": 6861413
             }
           }
+        },
+        "1.4.4": {
+          "changelog": "fix(header): 移除顶部安全区留白修复飞牛 App 空白",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.4/m.text.editor-1.4.4-x86.fpk",
+              "sha256": "bce3829b97e0e82d25f509efa7a8d35210821667c51d564c81d9388b50b3c1c4",
+              "size": 7161968
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/m.text.editor/releases/download/v1.4.4/m.text.editor-1.4.4-arm.fpk",
+              "sha256": "a2183c6defe50a900d3e132a9679a5ae358e715d50124de9f64a78283e932d99",
+              "size": 6861393
+            }
+          }
         }
       }
     },
