@@ -851,6 +851,21 @@
               "size": 8999892
             }
           }
+        },
+        "0.4.11": {
+          "changelog": "chore(release): 发布版本 v0.4.11；fix(core): 适配 workspace.json 版本 3，修复 DSH v0.4.0-alpha.1 工作区数据同步失败 (#35)",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.11/deepseek.harness-x86.fpk",
+              "sha256": "adfbe5691f52cff2fbe85c821dbd385f8089da22300d84da8ec67db90c8625d2",
+              "size": 9871379
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/deepseek.harness.fnos/releases/download/v0.4.11/deepseek.harness-arm.fpk",
+              "sha256": "af2822e1912ba3506b4e82e414ebc29cedac72b4decb76c46fdbf2e128a1c81f",
+              "size": 8999241
+            }
+          }
         }
       }
     }
