@@ -61,7 +61,7 @@ if c.Request.URL.Path == fnGatewayPrefix {
 ```
 
 ### 4. 远程环境标记注入
-在 [`config.go`](./config.go) 初始化中注入环境变量，使后端自动关闭桌面探测并降级为 Web 选择器：
+在 [`config.go`](https://github.com/yuexps/deepseek.harness.fnos/blob/main/config.go) 初始化中注入环境变量，使后端自动关闭桌面探测并降级为 Web 选择器：
 ```go
 _ = os.Setenv("SSH_CONNECTION", "127.0.0.1 0 127.0.0.1 22")
 ```
