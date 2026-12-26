@@ -10,15 +10,6 @@ on:
         required: false
         default: ''
         type: string
-      release_type:
-        description: 'Release 发布类型 (release 会同步更新 fnpack.json)'
-        required: false
-        default: 'prerelease'
-        type: choice
-        options:
-          - prerelease
-          - release
-          - none
       force_build:
         description: '是否强制重新打包'
         required: false
@@ -63,9 +54,6 @@ jobs:
 
           # 读取当前记录的组件版本
           LOCAL_V2RAYA=$(grep 'v2raya=' "$VERSION_FILE" | cut -d'=' -f2 || echo "")
-          LOCAL_GEOSITE=$(grep 'geosite=' "$VERSION_FILE" | cut -d'=' -f2 || echo "")
-          LOCAL_GEOIP=$(grep 'geoip=' "$VERSION_FILE" | cut -d'=' -f2 || echo "")
-          LOCAL_LOYAL=$(grep 'loyalsoldier=' "$VERSION_FILE" | cut -d'=' -f2 || echo "")
 
           # 确定目标 v2rayA 版本
           if [ -n "$SPECIFIED_VERSION" ]; then
@@ -97,16 +85,11 @@ jobs:
 
           echo "组件版本对比:"
           echo "v2rayA: 本地=$LOCAL_V2RAYA, 最新=$LATEST_TAG"
-          echo "geosite.dat: 本地=$LOCAL_GEOSITE, 最新=$GEOSITE_TAG"
-          echo "geoip.dat: 本地=$LOCAL_GEOIP, 最新=$GEOIP_TAG"
-          echo "LoyalsoldierSite.dat: 本地=$LOCAL_LOYAL, 最新=$LOYAL_TAG"
 
+          # 仅 v2rayA 版本更新触发构建，规则库随构建刷新
           NEED_BUILD="false"
           if [ -n "$SPECIFIED_VERSION" ] || [ "$FORCE_BUILD" = "true" ] || \
-             [ "$LATEST_TAG" != "$LOCAL_V2RAYA" ] || \
-             [ "$GEOSITE_TAG" != "$LOCAL_GEOSITE" ] || \
-             [ "$GEOIP_TAG" != "$LOCAL_GEOIP" ] || \
-             [ "$LOYAL_TAG" != "$LOCAL_LOYAL" ]; then
+             [ "$LATEST_TAG" != "$LOCAL_V2RAYA" ]; then
             NEED_BUILD="true"
           fi
 
@@ -122,7 +105,7 @@ jobs:
             echo "need_build=true" >> "$GITHUB_OUTPUT"
             echo "准备打包版本: ${BUILD_VERSION}"
           else
-            echo "所有组件均无更新，跳过打包"
+            echo "v2rayA 无更新，跳过打包"
             echo "need_build=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -207,48 +190,12 @@ jobs:
             ${{ steps.pack.outputs.arm_fpk }}
           retention-days: 30
 
-      - name: Determine release mode
-        if: steps.check.outputs.need_build == 'true'
-        id: relmode
-        run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            MODE="prerelease"
-          else
-            MODE="${{ github.event.inputs.release_type || 'prerelease' }}"
-          fi
-
-          if [ "$MODE" = "prerelease" ]; then
-            TAG="v2raya-v${{ steps.check.outputs.version }}-pre"
-            IS_PRE="true"
-          elif [ "$MODE" = "release" ]; then
-            TAG="v2raya-v${{ steps.check.outputs.version }}"
-            IS_PRE="false"
-          else
-            TAG=""
-            IS_PRE="false"
-          fi
-
-          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "is_prerelease=${IS_PRE}" >> "$GITHUB_OUTPUT"
-
-      - name: Clean old v2rayA pre-releases
-        if: steps.check.outputs.need_build == 'true' && steps.relmode.outputs.mode == 'prerelease'
-        run: |
-          # 仅清理 v2raya- 前缀的旧预发布版本，避免影响 FnDepot 中其他应用
-          gh release list --limit 100 --json tagName,isPrerelease \
-            | jq -r '.[] | select(.isPrerelease == true and (.tagName | startswith("v2raya-"))) | .tagName' \
-            | while read -r tag; do
-                echo "Deleting old v2rayA pre-release: $tag"
-                gh release delete "$tag" --yes --cleanup-tag || true
-              done
-
       - name: Create GitHub Release
-        if: steps.check.outputs.need_build == 'true' && steps.relmode.outputs.mode != 'none'
+        if: steps.check.outputs.need_build == 'true'
         uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: ${{ steps.relmode.outputs.tag }}
+          tag_name: v2raya-v${{ steps.check.outputs.version }}
           name: v2rayA for fnOS ${{ steps.check.outputs.version }}
           body: |
             ## v2rayA for fnOS ${{ steps.check.outputs.version }}
@@ -261,14 +208,14 @@ jobs:
           files: |
             ${{ steps.pack.outputs.x86_fpk }}
             ${{ steps.pack.outputs.arm_fpk }}
-          prerelease: ${{ steps.relmode.outputs.is_prerelease == 'true' }}
+          prerelease: false
           draft: false
 
       - name: Update fnpack.json
-        if: steps.check.outputs.need_build == 'true' && steps.relmode.outputs.mode == 'release'
+        if: steps.check.outputs.need_build == 'true'
         run: |
           VERSION="${{ steps.check.outputs.version }}"
-          TAG="${{ steps.relmode.outputs.tag }}"
+          TAG="v2raya-v${VERSION}"
           CHANGELOG="Updated core (${{ steps.check.outputs.v2raya_tag }}) and routing data."
 
           X86_SIZE=$(stat -c %s "${{ steps.pack.outputs.x86_fpk }}")
@@ -312,9 +259,7 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
 
           git add "${APP_DIR}/manifest" "${APP_DIR}/app/VERSION"
-          if [ "${{ steps.relmode.outputs.mode }}" = "release" ]; then
-            git add fnpack.json
-          fi
+          git add fnpack.json
 
           if ! git diff --staged --quiet; then
             git commit -m "chore(v2raya): bump to ${{ steps.check.outputs.version }} [skip ci]"
