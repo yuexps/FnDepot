@@ -17,8 +17,8 @@
 
 ## 预览
 
-![应用概览](preview/02b0dcb3-30bc-4e06-bf23-abb1304dd854.png)
-![功能界面](preview/faed9fbf-1bfe-4108-9bb3-3384a100ace7.png)
+![应用概览](Preview/overview.png)
+![功能界面](Preview/features.png)
 
 ## B站视频(求三连！)
 

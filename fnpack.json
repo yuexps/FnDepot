@@ -520,6 +520,11 @@
               "download_url": "https://github.com/yuexps/usb_fan/releases/download/v1.0.3/yuexps-usb-fan.fpk",
               "sha256": "37e3b331258e67764907c303b11106a1e0dd6130b7a0088c1d7c9992ea6b0ad8",
               "size": 4047210
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/usb_fan/releases/download/v1.0.3/yuexps-usb-fan-arm.fpk",
+              "sha256": "3d246452847377e77d4e9e4f12182b518d4ae01d0b4ca93c8e56fb841ea13b5c",
+              "size": 3792418
             }
           }
         }
