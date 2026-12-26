@@ -11,10 +11,10 @@
 
 ## 目录结构
 
-* [src/](./src/)：Go 后端服务源码。
-* [build/](./build/)：飞牛OS 打包分发资源（包含前端网页、配置及打包工具）。
-* [chrome_extension/](./chrome_extension/)：配套 FNOS 文件管理器集成的 Chrome/Edge 扩展源码。
-* [test/](./test/)：本地开发仿真调试环境。
+* [src/](https://github.com/yuexps/m.text.editor/tree/main/src)：Go 后端服务源码。
+* [build/](https://github.com/yuexps/m.text.editor/tree/main/build)：飞牛OS 打包分发资源（包含前端网页、配置及打包工具）。
+* [chrome_extension/](https://github.com/yuexps/m.text.editor/tree/main/chrome_extension)：配套 FNOS 文件管理器集成的 Chrome/Edge 扩展源码。
+* [test/](https://github.com/yuexps/m.text.editor/tree/main/test)：本地开发仿真调试环境。
 
 ## 浏览器扩展使用
 
@@ -24,7 +24,7 @@
 1. **在线安装**：访问 [Microsoft Edge Addons](https://microsoftedge.microsoft.com/addons/detail/ecgbblpdmcifphblcegckelcdhpghjge)。
 2. **本地安装**：
    * 打开 `chrome://extensions/`，开启 **开发者模式**。
-   * 点击 **加载已解压的扩展程序**，选择项目内 `chrome_extension` 文件夹。
+   * 点击 **加载已解压的扩展程序**，选择 [chrome_extension](https://github.com/yuexps/m.text.editor/tree/main/chrome_extension) 文件夹。
 
 ### 配置方式
 1. 点击工具栏 PodNote 图标，在配置中填入 FNOS 访问地址（IP 或域名）。

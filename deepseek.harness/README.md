@@ -9,7 +9,7 @@
 - **服务控制**：支持启动、停止、重启、拉取更新与强制重建，内置进程组清理。
 - **插件管理**：支持命令安装（npm 包 / GitHub 仓库）、构建脚本自动放行（allowBuilds）、一键启停与卸载。
 - **工作区查看**：实时同步工作区列表、关联会话数及更新时间，支持在文件管理中一键定位目录。
-- **安全与网关**：支持飞牛统一网关、单端口 HTTP/HTTPS 自适应反代与外部自定义地址，提供访问密码鉴权（技术实现详见 [反代适配文档](./REVERSE_PROXY_ADAPTATION.md)）。
+- **安全与网关**：支持飞牛统一网关、单端口 HTTP/HTTPS 自适应反代与外部自定义地址，提供访问密码鉴权（技术实现详见 [反代适配文档](https://github.com/yuexps/deepseek.harness.fnos/blob/main/REVERSE_PROXY_ADAPTATION.md)）。
 - **运行日志**：WebSocket 实时推送日志，支持语法高亮、自动滚动、日志轮转、清空与下载。
 - **应用设置**：支持配置服务端口、反向代理端口、打开方式、访问密码及网络代理，端口占用检测与热重载。
 
@@ -17,8 +17,8 @@
 
 ## 预览
 
-![应用概览](preview/02b0dcb3-30bc-4e06-bf23-abb1304dd854.png)
-![功能界面](preview/faed9fbf-1bfe-4108-9bb3-3384a100ace7.png)
+![应用概览](https://raw.githubusercontent.com/yuexps/deepseek.harness.fnos/main/preview/02b0dcb3-30bc-4e06-bf23-abb1304dd854.png)
+![功能界面](https://raw.githubusercontent.com/yuexps/deepseek.harness.fnos/main/preview/faed9fbf-1bfe-4108-9bb3-3384a100ace7.png)
 
 ## B站视频(求三连！)
 
