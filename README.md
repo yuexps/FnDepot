@@ -15,12 +15,10 @@
 | Firefox | 系统工具 | `all` | Docker | 支持 Web 远程访问的桌面 Firefox 浏览器 |
 | [iVentoy](./iventoy/README.md) | 系统工具 | `x86` | Native | 基于 PXE 协议的多机网络启动与装机工具 |
 | [V2](./v2raya/README.md) | 系统工具 | `x86` / `arm` | Native | Network management tool with web UI |
-| [2FMusic](./yuexps.2fmusic/README.md) | 影音娱乐 | `all` | Native | 轻量本地音乐播放器，支持元数据、歌词与网易云集成 |
 | [MoviePilot](./moviepilot/README.md) | 影音娱乐 | `x86` | Docker | 智能化个人媒体库管理工具 |
 | [OmniBox](./omnibox/README.md) | 影音娱乐 | `x86` | Docker | 一站式影视聚合与直播源管理 |
 | [LunaTV](./lunatv/README.md) | 影音娱乐 | `all` | Docker | 跨平台影视聚合播放服务 |
 | [LunaTV Enhanced](./lunatv-enhanced/README.md) | 影音娱乐 | `all` | Docker | 基于 MoonTV 增强的全功能影视聚合平台 |
-| [网易云API](./netease/README.md) | 影音娱乐 | `x86` | Docker | 网易云音乐 API 服务接口 |
 | [Reader](./reader/README.md) | 生活服务 | `all` | Native | 开源网络小说阅读器，支持书源、多用户与 WebDAV |
 | [轻阅读](./read/README.md) | 生活服务 | `x86` | Docker | 轻阅读全端同步后端服务 |
 | [MCSManager](./mcsmanager/README.md) | 游戏地带 | `all` | Native | Minecraft 与 Steam 游戏服务器管理面板 |
