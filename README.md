@@ -7,7 +7,6 @@
 | 应用 | 分类 | 架构 | 类型 | 简介 |
 | :--- | :---: | :---: | :---: | :--- |
 | [DeepSeek Harness](./deepseek.harness/README.md) | AI赋能 | `x86` / `arm` | Native | DeepSeek Harness 一键部署与可视化管理 |
-| [QwenPaw](./qwenpaw_yuexps/README.md) | AI赋能 | `all` | Native | 本地与云端均可部署的 AI 个人助理 |
 | [Antigravity](./antigravity/README.md) | AI赋能 | `x86` | Native | 本地 AI 多账号与协议中转管理 |
 | [PodNote](./m.text.editor/README.md) | 编程开发 | `x86` / `arm` | Native | 基于 Monaco Editor 的轻量文本编辑器与 Web 终端 |
 | Chrome for Testing | 编程开发 | `x86` | Native | 适配 Playwright 自动化的 Chrome 浏览器运行环境 |

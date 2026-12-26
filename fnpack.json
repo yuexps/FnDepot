@@ -434,58 +434,6 @@
         }
       }
     },
-    "qwenpaw_yuexps": {
-      "display_name": "QwenPaw",
-      "desc": "你的 AI 个人助理；安装极简、本地与云上均可部署；支持多端接入、能力轻松扩展。<br><br> 核心能力：<br> 由你掌控 — 记忆与个性化完全由你掌控，支持本地或云端部署。无第三方托管，无数据上传。<br>Skills 扩展 — 内置定时任务、PDF/Office 处理、新闻摘要等；自定义技能自动加载，无绑定。通过 Skills 决定 QwenPaw 能做什么。<br> 多智能体协作 — 创建多个独立智能体，各司其职；启用协作技能，智能体间互相通信共同完成复杂任务。<br> 多层安全防护 — 工具防护、文件访问控制、技能安全扫描，保障运行安全。<br> 全域触达 — 钉钉、飞书、微信、Discord、Telegram 等频道，一个 QwenPaw 按需连接。<br> 记忆进化与主动交互 — 智能体从交互中学习、反思经验、主动服务，越用越聪明。<br><br> 可选依赖：<br>Chrome-for-Testing-yuexps — 浏览器控制，网页浏览、截图等技能 <br>Node.js v22 — 部分技能执行环境，支持 Node.js 类型技能",
-      "platform": [
-        "all"
-      ],
-      "categories": [
-        "AI赋能"
-      ],
-      "icon_url": "./qwenpaw_yuexps/ICON.PNG",
-      "readme_url": "./qwenpaw_yuexps/README.md",
-      "bug_report_url": "https://github.com/yuexps/FnDepot/issues",
-      "maintainer": "agentscope-ai",
-      "maintainer_url": "https://github.com/agentscope-ai/QwenPaw",
-      "distributor": "yuexps",
-      "distributor_url": "https://github.com/yuexps/FnDepot",
-      "run_as": "root",
-      "install_type": "",
-      "is_docker": false,
-      "releases": {
-        "26.12.7": {
-          "changelog": "更新 QwenPaw 到 v2.3.0.post1 版本",
-          "packages": {
-            "all": {
-              "download_url": "https://github.com/yuexps/FnDepot/releases/download/qwenpaw-v26.12.7/qwenpaw_yuexps.fpk",
-              "sha256": "e05d8e46ef1b2fd89d98b93246fd925867814773d3c2b807cf87e00d9740e88a",
-              "size": 55958583
-            }
-          }
-        },
-        "26.12.15": {
-          "changelog": "更新 QwenPaw 到 v2.3.1 版本",
-          "packages": {
-            "all": {
-              "download_url": "https://github.com/yuexps/FnDepot/releases/download/qwenpaw-v26.12.15/qwenpaw_yuexps.fpk",
-              "sha256": "be89285f9cf3eb9166d16f71e461c9fedca3ee863612b5b4d37d0f7fcdd84870",
-              "size": 56760701
-            }
-          }
-        },
-        "26.12.26": {
-          "changelog": "更新 QwenPaw 到 v2.3.1.post1 版本",
-          "packages": {
-            "all": {
-              "download_url": "https://github.com/yuexps/FnDepot/releases/download/qwenpaw-v26.12.26/qwenpaw_yuexps.fpk",
-              "sha256": "3bade6d33e8f3514cf468111d6d7ee4b2791c53f13324ed1b29e8fcc4a6ec60a",
-              "size": 68011439
-            }
-          }
-        }
-      }
-    },
     "chrome-for-testing": {
       "display_name": "Chrome for Testing",
       "desc": "基于 Google Chrome for Testing 官方 chrome-headless-shell (linux64) 内核封装的飞牛临时远程浏览器,内核可执行文件 /var/apps/chrome-for-testing/target/bin/chrome-headless-shell 可直接供 Playwright 等自动化工具复用。",
