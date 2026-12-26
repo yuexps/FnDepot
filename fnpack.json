@@ -105,6 +105,21 @@
               "size": 32236844
             }
           }
+        },
+        "26.12.27": {
+          "changelog": "Updated core (v2.5.18) and routing data.",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/v2raya-v26.12.27/v2raya_x86.fpk",
+              "sha256": "0156bf3f221fdfa3c0130f5138d48fc7c42d5e099dc438c0f4071c857af98874",
+              "size": 34816711
+            },
+            "arm": {
+              "download_url": "https://github.com/yuexps/FnDepot/releases/download/v2raya-v26.12.27/v2raya_arm.fpk",
+              "sha256": "218a159d4425fb0a49c8d1cda4f5f97589bf0b7fb317384d26cc16514386608c",
+              "size": 32542245
+            }
+          }
         }
       },
       "readme_url": "./v2raya/README.md"
